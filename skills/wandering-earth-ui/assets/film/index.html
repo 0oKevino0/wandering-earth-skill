@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>移山工坊</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="kit/fonts.css"><link rel="stylesheet" href="kit/screens.css"><link rel="stylesheet" href="kit/film.css">
+</head><body>
+<main id="film">
+<!-- 每个 .sc 是一场戏，按顺序播。id 用来跳转，data-nav 是下面那条里的名字 -->
+<section class="sc" id="open" data-nav="开场" data-len="1.2">
+  <div class="pic" data-depth="plates/base-day-depth.png" data-fx="haze" data-at=".70 .55 .455" data-fy=".42"><img data-src="plates/base-day.webp" alt="白天的工地：没完工的行星发动机、塔吊、集装箱和车流"></div>
+  <div class="ttl sky"><h1><img class="ink" src="ink/title.webp" width="2422" height="760" alt="移山工坊"></h1><p class="en">YISHAN WORKS</p><p class="cn">流浪地球设计仓库</p></div>
+</section>
+<!-- 房间：data-room 选 plates.js 里的房间，data-board 选屏幕。滚动时镜头推进屏幕 -->
+<section class="sc" id="tower" data-nav="控制塔" data-room="tower" data-board="control" data-focus="0" data-alt="控制塔台里，操作员坐在屏幕前，窗外是在建的发动机">
+  <div class="card"><h2><img class="ink l1" data-src="ink/kunlun.webp" width="1099" height="300" alt="昆仑基地"><img class="ink l2" data-src="ink/tower.webp" width="1701" height="250" alt="行星发动机控制塔"></h2><p class="en">KUNLUN BASE<br>PLANETARY ENGINE CONTROL TOWER</p></div>
+</section>
+<section class="sc" id="moon" data-nav="倒计时" data-len="1.4">
+  <div class="pic drift" style="--pos-s:70% 50%"><img data-src="plates/moon-thrusters.webp" alt="月球背面点着三台发动机，远处是地球"></div>
+  <div class="cd"><h2><img class="ink l1" data-src="ink/until.webp" width="1145" height="300" alt="距大年初一"><span class="row" data-days-row><img class="ink l2" data-src="ink/left.webp" width="619" height="340" alt="还剩"><span data-days="ink/red-"></span><img class="ink l3" data-src="ink/day.webp" width="367" height="400" alt="天"></span></h2>
+  <p class="en" data-days-text="THE LUNAR NEW YEAR IN # DAYS|THE LUNAR NEW YEAR IN 1 DAY|THE LUNAR NEW YEAR IS HERE"></p><p class="cn">2027 年 2 月 6 日，《流浪地球3（上）》上映。</p></div>
+</section>
+<section class="sc" id="hall" data-nav="指挥大厅" data-room="hall" data-board="wall" data-focus=".745" data-alt="地下指挥大厅，正面是推进监控墙">
+  <div class="card"><h2><img class="ink l1" data-src="ink/below.webp" width="1329" height="300" alt="地下四千米"><img class="ink l2" data-src="ink/hall.webp" width="1434" height="260" alt="联合指挥大厅"></h2><p class="en">4 000 METRES BELOW GROUND<br>JOINT COMMAND HALL</p></div>
+</section>
+<!-- 没有房间的屏幕：先黑场出字卡，再直接上屏，弹窗按时间表走 -->
+<section class="sc" id="run" data-nav="自运算" data-board="ignition">
+  <div class="black"><div class="card"><h2><img class="ink l1" data-src="ink/self.webp" width="899" height="250" alt="自运算系统"></h2><p class="en">SELF-RUN SYSTEM</p></div></div>
+</section>
+<section class="sc" id="fire" data-nav="点火" data-len="1.4">
+  <div class="pic" data-depth="plates/base-night-depth.png" data-fx="ignition" data-at=".612 .62 .5" data-fy=".56"><img data-src="plates/base-night.webp" alt="夜里，发动机点着了，运输车队往前开"></div>
+  <div class="ttl short"><h2><img class="ink" data-src="ink/fire.webp" width="1323" height="820" alt="点火"></h2><p class="en">IGNITION</p></div>
+</section>
+<section class="sc" id="end" data-nav="片尾" data-len="1">
+  <div class="pic drift" style="--pos-s:18% 50%"><img data-src="plates/earth-engines.webp" alt="地球，亚洲大陆上亮着几千台发动机"></div>
+  <div class="fin"><h2><img class="ink" data-src="ink/end.webp" width="2054" height="320" alt="把山搬到天上去"></h2>
+  <dl><dt>设计与画面</dt><dd>移山工坊</dd><dt>界面参考</dt><dd>Behai_Design 独立还原的《流浪地球2》界面</dd><dt>地球影像</dt><dd>NASA Blue Marble、Black Marble</dd><dt>海岸线</dt><dd>Natural Earth</dd><dt>字体</dt><dd>志莽行书、Rajdhani、D-DIN、思源黑体</dd></dl>
+  <p class="cn">非官方同人作品，和电影出品方没有关系。画面都是自己建模、自己渲染的，没有用电影素材。</p></div>
+</section>
+</main>
+<script src="plates/plates.js"></script><script src="lines/map.js"></script><script src="lines/engine.js"></script>
+<script src="kit/screens.js"></script><script src="kit/wire.js"></script><script src="kit/film.js"></script><script src="boards.js"></script>
+<script>
+Film.start({ boards: Boards, countdown: '2027-02-06T00:00:00+08:00' });
+</script>
+</body></html>

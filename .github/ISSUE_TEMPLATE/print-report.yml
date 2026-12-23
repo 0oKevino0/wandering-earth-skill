@@ -1,0 +1,38 @@
+name: 试打反馈 / Print report
+description: 打了台灯或工具舱（哪怕只打了一件），告诉我们结果。失败的也要。
+title: "[试打] "
+labels: ["print-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这两件东西设计时没有打印机，只做过检查和切片。你的结果会直接改尺寸表。
+        These models were designed without a printer. Your result will correct the dimension table.
+  - type: dropdown
+    id: model
+    attributes: { label: 打的是哪件 / Which model, options: [发动机台灯 lamp, 桌面工具舱 caddy, 自己用 wekit 做的 my own] }
+    validations: { required: true }
+  - type: input
+    id: parts
+    attributes: { label: 打了哪几件零件 / Which parts, placeholder: "04-pier、03-number-07" }
+    validations: { required: true }
+  - type: input
+    id: setup
+    attributes: { label: 机器、喷嘴、层高、料 / Printer nozzle layer filament, placeholder: "Bambu A1，0.4，0.2，PETG" }
+    validations: { required: true }
+  - type: checkboxes
+    id: result
+    attributes:
+      label: 结果 / Result
+      options:
+        - label: 没开支撑也打成了 / printed without supports
+        - label: 窗和缝没有糊住 / windows and slits stayed open
+        - label: 肋柱（或底脚）插得进、不晃 / parts fit without wobble
+        - label: 号牌的字没有断 / stencil numbers held together
+        - label: 螺丝拧得住 / screws hold
+  - type: textarea
+    id: notes
+    attributes: { label: 哪里不对，差多少毫米 / What was off and by how much }
+  - type: textarea
+    id: photo
+    attributes: { label: 照片 / Photos, description: 拖进来就行。不要拍到人脸和住址。 }

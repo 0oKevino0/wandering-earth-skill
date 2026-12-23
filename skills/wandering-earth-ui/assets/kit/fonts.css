@@ -1,0 +1,13 @@
+/* 字体，都是 SIL OFL 1.1，授权文本在 fonts/。
+   WE Raj N 屏幕里所有英文：Rajdhani 500/600/700（Indian Type Foundry）
+   WE DIN   正文里夹着的字母和数字，放大到和汉字一样高：D-DIN 400/700（Datto，照 DIN 1451 做的）
+   WE DIN N 屏幕里的红色倒计时数字，同一套 D-DIN，不缩放
+   WE Hei   中文：思源黑体 Medium 的 4135 个常用字，所有粗细都用这一份。交付前可以切小：python scripts/new_page.py --subset 页面文件夹 */
+@font-face{font-family:"WE DIN";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/din-400.woff2) format("woff2");size-adjust:121%;ascent-override:95.87%;descent-override:23.80%;line-gap-override:0%;unicode-range:U+20-7E,U+A0-B6,U+B8-FF,U+2013,U+2212}
+@font-face{font-family:"WE DIN";font-style:normal;font-weight:700 900;font-display:swap;src:url(fonts/din-700.woff2) format("woff2");size-adjust:121%;ascent-override:95.87%;descent-override:23.80%;line-gap-override:0%;unicode-range:U+20-7E,U+A0-B6,U+B8-FF,U+2013,U+2212}
+@font-face{font-family:"WE Raj N";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/raj-500.woff2) format("woff2");unicode-range:U+20-7E,U+A0-B6,U+B8-FF,U+2013,U+2212}
+@font-face{font-family:"WE Raj N";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/raj-600.woff2) format("woff2");unicode-range:U+20-7E,U+A0-B6,U+B8-FF,U+2013,U+2212}
+@font-face{font-family:"WE Raj N";font-style:normal;font-weight:700 900;font-display:swap;src:url(fonts/raj-700.woff2) format("woff2");unicode-range:U+20-7E,U+A0-B6,U+B8-FF,U+2013,U+2212}
+@font-face{font-family:"WE DIN N";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/din-400.woff2) format("woff2");unicode-range:U+20-7E,U+A0-B6,U+B8-FF,U+2013,U+2212}
+@font-face{font-family:"WE DIN N";font-style:normal;font-weight:700 900;font-display:swap;src:url(fonts/din-700.woff2) format("woff2");unicode-range:U+20-7E,U+A0-B6,U+B8-FF,U+2013,U+2212}
+@font-face{font-family:"WE Hei";font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/hei-500.woff2) format("woff2")}

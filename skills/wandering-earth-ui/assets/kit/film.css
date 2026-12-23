@@ -1,0 +1,83 @@
+/* 影片页面的样子：画框、毛笔字卡、推镜头的层、底部一条、手机排法。配合 film.js */
+:root{color-scheme:dark;--ink:#f1ede3;--dim:#b4bab8;--mark:#e8431a;--bar:46px;--lt:0px;--lb:0px;
+--hei:"WE Hei","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--raj:"WE Raj N",var(--hei);--cn:"WE DIN",var(--hei)}
+*{box-sizing:border-box;min-width:0}html{background:#000}
+body{margin:0;background:#000;color:var(--ink);font:500 16px/1.7 var(--cn);font-synthesis:none;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,p,dl,dd{margin:0}h1,h2{font-size:inherit;font-weight:500;line-height:0}img,canvas{display:block}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid #f3d9a4;outline-offset:2px}
+.en{font-family:var(--raj);font-weight:600;line-height:1.24;letter-spacing:.045em}
+
+/* 画框 */
+#film{position:fixed;inset:0;overflow:hidden;background:#000}
+.sc{position:absolute;inset:0;visibility:hidden;background:#000;overflow:hidden}.sc.on{visibility:visible}
+.lb{position:absolute;left:0;right:0;height:var(--lb);background:#000;z-index:6}.lb.t{top:0;height:var(--lt)}.lb.b{bottom:0}
+#cut{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:20}
+.pic{position:absolute;left:0;right:0;top:var(--lt);bottom:var(--lb);overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%)}.pic canvas{position:absolute;inset:0;width:100%;height:100%}.pic canvas:not(.ok){visibility:hidden}
+
+/* 房间：照片、活的屏幕、前面的人 */
+.shot .bg,.shot .fg{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;max-width:none}.shot .fg{z-index:3;pointer-events:none}
+.pan{position:absolute;inset:0;z-index:2;overflow:hidden;overscroll-behavior-x:contain;scrollbar-width:none}.pan::-webkit-scrollbar{display:none}.pan.free{overflow-x:auto}
+.room{position:relative;height:100%}.sheet{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.sheet .bd{position:absolute;inset:0;width:1920px;height:1080px;aspect-ratio:auto;visibility:hidden}.sheet .bd.v{visibility:inherit}
+.bd defs,.bd defs *,.bd clipPath *{visibility:visible}
+.shot::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(90% 85% at 0 100%,rgba(3,7,9,.86),rgba(3,7,9,.42) 42%,transparent 72%);opacity:var(--sh,1)}
+
+/* 毛笔字：图片，从左往右擦出来 */
+.ink{height:auto;max-width:none}
+@property --w{syntax:"<percentage>";inherits:false;initial-value:120%}
+.sc .ink{-webkit-mask-image:linear-gradient(97deg,#000 calc(var(--w) - 14%),transparent var(--w));mask-image:linear-gradient(97deg,#000 calc(var(--w) - 14%),transparent var(--w))}
+/* 场景字卡：左边一条橙红竖条，第一行大、第二行小，下面英文 */
+.card{position:absolute;z-index:8;left:max(5vw,20px);bottom:calc(var(--lb) + 5.5vh);padding-left:clamp(16px,1.7vw,30px);transition:opacity .35s linear;filter:drop-shadow(0 1px 9px rgba(0,0,0,.55))}
+.card::before{content:"";position:absolute;left:0;top:.6vh;bottom:.4vh;width:clamp(5px,.5vw,9px);background:var(--mark);transform-origin:50% 0}
+.card h2 .ink+.ink{margin-top:1.4vh}.card .l1{height:clamp(50px,min(11.5vh,7.2vw),140px);width:auto}.card .l2{height:clamp(34px,min(6.6vh,4vw),88px);width:auto}
+.card .en{margin-top:2vh;font-size:clamp(15px,2.25vh,25px)}.card.gone{opacity:0}
+/* 片名：大字压在画面上。.sky 是压在浅色天空上，小字用深色 */
+.ttl{position:absolute;z-index:8;left:max(4.6vw,20px);top:calc(var(--lt) + (100% - var(--lt) - var(--lb))*.13)}
+.ttl .ink{width:min(48vw,90vh)}.ttl p{margin-left:.6vw}.ttl .en{font-size:clamp(20px,3.6vh,40px);letter-spacing:.2em;margin-top:1.6vh}.ttl .cn{font-size:clamp(15px,2.3vh,26px);letter-spacing:.34em}
+.ttl.sky p{color:#10171a}.ttl.short .ink{width:min(44vw,82vh)}
+/* 倒计时 */
+.cd{position:absolute;z-index:8;left:max(6vw,20px);top:50%;transform:translateY(-50%)}
+.cd .l1{height:clamp(56px,12vh,150px);width:auto}.cd .row{display:flex;align-items:center;margin-top:1.5vh}
+.cd .l2{height:clamp(62px,14vh,170px);width:auto}.cd .l3{height:clamp(64px,15vh,180px);width:auto}
+[data-days]{display:flex;align-items:center;margin:0 clamp(6px,1.2vw,22px)}[data-days] img{height:clamp(120px,33vh,400px);width:auto}[data-days] img+img{margin-left:-1.2vh}
+.cd .en{font-size:clamp(18px,3.4vh,38px);margin-top:3vh}.cd .cn{color:var(--dim);font-size:clamp(14px,1.8vh,18px);margin-top:1vh}
+/* 黑场字卡 */
+.black{position:absolute;inset:0;transition:opacity .3s linear;z-index:3;background:#000}.black.gone{opacity:0;visibility:hidden;transition:opacity .3s linear,visibility 0s .3s}
+.black .card{left:50%;bottom:auto;top:50%;transform:translate(-50%,-56%)}.black .card .l1{height:clamp(84px,20vh,240px)}.black .card .en{font-size:clamp(18px,3.4vh,38px);letter-spacing:.16em}
+/* 片尾 */
+.fin{position:absolute;z-index:8;left:51%;right:max(4vw,20px);top:50%;transform:translateY(-54%)}.fin .ink{width:min(100%,82vh)}
+.fin dl{display:grid;grid-template-columns:auto 1fr;gap:.5em 1.4em;margin:5.5vh 0 0;font-size:clamp(14px,1.9vh,18px)}.fin dt{color:var(--dim);text-align:right}.fin .cn{margin-top:4.5vh;color:var(--dim);font-size:clamp(13px,1.7vh,16px);max-width:34em}
+
+/* 画面下面那一条：刻度、进度、场景、屏幕按钮 */
+#bar{position:fixed;left:0;right:0;bottom:0;height:var(--bar);z-index:30;background:#000;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,2vw);font:500 13.5px/1 var(--hei);letter-spacing:.06em}
+#bar::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,#4a5150 0 1px,transparent 1px 1.25%);border-top:1px solid #333938}
+#pos{position:absolute;left:0;top:0;height:2px;width:100%;background:var(--ink);transform-origin:0 0;transform:scaleX(0)}
+#bar nav{display:flex;height:100%}#bar nav a{position:relative;display:flex;align-items:center;padding:0 15px;color:#a7aeac;height:100%}#bar nav a:first-child{margin-left:-15px}
+#bar nav a:hover{color:#fff}#bar nav a[aria-current]{color:#fff}#bar nav a[aria-current]::before{content:"";position:absolute;left:6px;top:50%;width:3px;height:14px;margin-top:-7px;background:var(--mark)}
+#ctl>div{display:none;gap:6px}#ctl>div.v{display:flex}
+#ctl button{height:28px;padding:0 13px;border:1px solid #7d8583;letter-spacing:.06em;font-size:13px;line-height:1}#ctl button:hover{border-color:#fff}
+#ctl button.v{background:#e9ebe8;color:#0b0d0d;border-color:#e9ebe8}#ctl .tg{margin-left:10px}#ctl .tg[aria-pressed=true]{background:#35d07f;border-color:#35d07f;color:#0b0d0d}
+
+@media(max-width:859px){
+:root{--bar:50px}
+#bar{padding:0 6px;justify-content:center}#bar nav{width:100%;justify-content:space-between}#bar nav a{padding:0 4px;font-size:12.5px;letter-spacing:0}#bar nav a:first-child{margin:0}#bar nav a[aria-current]::before{left:50%;top:auto;bottom:9px;width:14px;height:3px;margin:0 0 0 -7px}
+#ctl{position:absolute;left:0;right:0;bottom:100%}#ctl>div{justify-content:center;padding:10px 12px;background:#000}#ctl button{height:44px;padding:0 12px;font-size:14px}#ctl .tg{margin-left:0}
+.ttl{left:20px;right:20px;top:calc(var(--lt) - 10.5vh)}.ttl .ink{width:100%}.ttl .en{font-size:21px;letter-spacing:.16em}.ttl .cn{font-size:16px;letter-spacing:.2em}
+.ttl.short{top:calc(var(--lt) - 17vh)}.ttl.short .ink{width:78vw}.ttl.short .en{font-size:19px;letter-spacing:.14em;margin-top:.4vh}
+.card{bottom:auto;top:calc(var(--lt) - 22.5vh);filter:none}.card .l1{height:min(9vh,20vw)}.card .l2{height:min(5.6vh,12.6vw)}.card .en{margin-top:1.2vh;font-size:15px}
+.shot::after{display:none}
+.cd{top:calc(var(--lt) - 17vh);right:20px;transform:none}.pic img{object-position:var(--pos-s,var(--pos,50% 50%))}.cd .row{flex-wrap:wrap}.cd .l1{height:min(9.5vh,21vw)}.cd .l2{height:min(9vh,20vw);margin-right:40%}[data-days]{margin:1.2vh 8px 0 0}[data-days] img{height:min(22vh,43vw)}.cd .l3{height:min(11vh,24vw);margin-top:5vh}.cd .en{font-size:19px;margin-top:2.4vh}
+.black .card{width:max-content;top:50%}.black .card .l1{height:min(11.5vh,22vw)}
+.fin{left:20px;right:20px;top:auto;bottom:calc(var(--bar) + 5vh);transform:none}.fin dl{margin-top:3vh}.fin .cn{margin-top:2.6vh}.sc:has(.fin) .pic{bottom:auto;top:0;height:46vh}
+}
+@media(prefers-reduced-motion:no-preference){
+.sc.on .ink{animation:we-ink 1s cubic-bezier(.3,.1,.3,1) .35s both}.sc.on .l2{animation-delay:.75s}.sc.on .l3{animation-delay:1.5s}.sc.on [data-days] .ink{animation-delay:1.05s;animation-duration:.7s}.sc.on [data-days] .ink+.ink{animation-delay:1.3s}
+.sc.on .card::before{animation:we-bar .4s cubic-bezier(.2,.8,.2,1) .15s both}.sc.on .en,.sc.on .cn,.sc.on dl{animation:we-in .5s linear 1.3s both}
+.sc.on .ttl.short .ink{animation-duration:.55s;animation-delay:.5s}.sc.on .ttl.short .en{animation-delay:.95s}
+.sc:not(.on) *{animation-play-state:paused!important}.sc.on .drift img{animation:we-drift 30s linear both}
+}
+@keyframes we-ink{from{--w:0%}to{--w:120%}}
+@keyframes we-bar{from{transform:scaleY(0)}}
+@keyframes we-in{from{opacity:0}}
+@keyframes we-drift{from{transform:scale(1.001)}to{transform:scale(1.07)}}

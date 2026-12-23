@@ -1,0 +1,42 @@
+/* 真正拿来用的软件界面：同一套部门色和线条，换成能点、能读、能换行的 HTML 组件。写法见 references/tools.md
+   根元素：<div class="ui" data-dept="base">，部门色和 screens.js 里的 WE.dept 同一套，标题条压暗了一点，保证白字对比够 4.5 */
+.ui{--bg:#0b0c0c;--panel:#111313;--line:#f1f3f2;--rule:#747977;--ink:#f1f3f2;--dim:#a6ada9;--bar:#477371;--bar2:#1c3b38;--accent:#f6ab8c;--onaccent:#121313;--cream:#f6e3ba;--gold:#e5ae5c;--ok:#0a5c31;--oktext:#35d07f;--bad:#a90203;--badtext:#ff7a62;--grey:#8f9392;
+--hei:"WE Hei","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--raj:"WE Raj N",var(--hei);
+min-height:100vh;background:var(--bg);color:var(--ink);font:500 15px/1.5 var(--raj);letter-spacing:.02em;font-synthesis:none;-webkit-font-smoothing:antialiased;padding:0 clamp(14px,1.5vw,28px) 28px;color-scheme:dark}
+.ui[data-dept=assembly]{--bg:#080a0c;--panel:#0f1418;--line:#dfe6ea;--rule:#5b6a75;--ink:#eef3f6;--dim:#9caab4;--bar:#3f6f93;--bar2:#17303f;--accent:#cfe0ea;--onaccent:#0b1014;--cream:#dbe7ee;--gold:#e0b15f;--ok:#14614a;--oktext:#48d6a2;--bad:#a3121a;--badtext:#ff7d72;--grey:#7f8b93}
+.ui[data-dept=core]{--bg:#0c1414;--panel:#080d0d;--line:#5d6b69;--rule:#3a4644;--ink:#eef0ea;--dim:#a2aeaa;--bar:#45706d;--bar2:#213c3c;--accent:#f3d9a4;--onaccent:#0d1312;--cream:#f3d9a4;--gold:#ebba73;--ok:#014c25;--oktext:#48c987;--bad:#8f150f;--badtext:#ff8673;--grey:#6d7472}
+.ui[data-dept=flight]{--bg:#0f0d1b;--panel:#15132a;--line:#8d90a6;--rule:#5a5878;--ink:#eef0f6;--dim:#a3a7bf;--bar:#416f91;--bar2:#2b2a47;--accent:#7fe0bd;--onaccent:#0f0d1b;--cream:#d8dbe6;--gold:#e6b866;--ok:#1d7a4c;--oktext:#35c776;--bad:#b1121b;--badtext:#ff7a70;--grey:#c9ccd6}
+.ui *{box-sizing:border-box;min-width:0}.ui h1,.ui h2,.ui p,.ui dl,.ui dd,.ui ul,.ui ol{margin:0;padding:0;list-style:none}.ui h1,.ui h2{font-weight:500}.ui button,.ui input,.ui select{font:inherit;color:inherit;letter-spacing:inherit}.ui img,.ui svg{display:block}
+.ui :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ui .e{font-size:.82em;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}.ui .n{font-variant-numeric:tabular-nums;font-weight:600}
+/* 顶栏：徽标、标题条、页签、右侧标题条，下面一条两端带小方块的线 */
+.ui .hd{display:flex;align-items:center;gap:14px;height:76px;position:relative;margin-bottom:22px}.ui .hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(var(--line),var(--line)) 0 50%/5px 5px no-repeat,linear-gradient(var(--line),var(--line)) 100% 50%/5px 5px no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+.ui .em{width:44px;height:44px;flex:none}.ui .hd h1,.ui .hd .rt{background:var(--bar);height:30px;line-height:30px;padding:0 14px;font-size:18px;letter-spacing:.14em;white-space:nowrap}.ui .hd .rt{margin-left:auto}
+.ui .tabs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+/* 按键：1px 白边，深色渐变；选中变成实心浅色；主操作用强调色；危险操作用红 */
+.ui .btn{height:32px;padding:0 16px;border:1px solid var(--line);background:linear-gradient(#141616,#454a49);cursor:pointer;white-space:nowrap;letter-spacing:.06em;line-height:1}.ui .btn:hover{background:linear-gradient(#24282a,#5c6362)}.ui .btn:active{background:#111}
+.ui .btn[aria-pressed=true],.ui .btn[aria-current]{background:#e9ebea;color:#121313}.ui .btn.go{background:var(--accent);color:var(--onaccent);border-color:var(--accent);font-weight:600}.ui .btn.go:hover{filter:brightness(1.08)}.ui .btn.stop{background:var(--bad);border-color:var(--badtext)}.ui .btn.stop:hover{filter:brightness(1.25)}.ui .btn:disabled{opacity:.4;cursor:not-allowed}
+/* 面板：2px 亮线外框，标题行下面一条三段色线 */
+.ui .pane{border:2px solid var(--line);background:var(--bg);position:relative}.ui .pane>h2,.ui .pane>.h{display:flex;align-items:baseline;gap:12px;padding:10px 14px 8px;font-size:20px;letter-spacing:.06em}.ui .pane>h2 .e{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ui .pane>h2,.ui .pane>h2 .r{white-space:nowrap}.ui .pane>h2 .r,.ui .pane>.h .r{margin-left:auto;font-size:13px;color:var(--dim)}
+.ui .r3{height:3px;margin:0 14px 12px;background:linear-gradient(90deg,var(--line) 0 18%,transparent 18% 18.6%,var(--accent) 18.6% 36%,transparent 36% 36.6%,var(--line) 36.6% 52%,transparent 52% 52.6%,var(--rule) 52.6%) 0 0/100% 3px no-repeat}
+.ui .in{padding:0 14px 14px}
+/* 小标签、状态 */
+.ui .tag{display:inline-block;padding:0 9px;height:20px;line-height:20px;font-size:13px;background:var(--grey);color:#121313;white-space:nowrap}.ui .tag.ok{background:var(--ok);color:#dff7ea}.ui .tag.bad{background:var(--bad);color:#fff}.ui .tag.wait{background:var(--accent);color:var(--onaccent)}.ui .tag.off{background:#3a3e3d;color:var(--dim)}
+/* 盖在面板上的状态大字条。只说现在最要紧的那一件事 */
+.ui .status{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:92px;padding:12px;background:var(--bar2);text-align:center}.ui .status b{font-size:clamp(28px,3.6vw,50px);line-height:1.1;font-weight:600;letter-spacing:.08em}.ui .status span{font-size:clamp(14px,1.3vw,18px);letter-spacing:.05em}.ui .status.ok{background:var(--ok)}.ui .status.bad{background:var(--bad)}.ui .status.stale{background:repeating-linear-gradient(118deg,#2a2411 0 14px,#1a170c 14px 28px)}
+/* 表格：灰色表头，隔行底色，整行变红或变绿 */
+.ui .tb{width:100%;border-collapse:collapse;font-size:15px}.ui .tb tr{border-bottom:2px solid var(--bg)}.ui .tb thead tr{background:var(--grey)}.ui .tb th{color:#121313;font-weight:600;font-size:13px;height:24px;padding:0 10px;text-align:left;white-space:nowrap}.ui .tb td{height:34px;padding:0 10px}.ui .tb tbody tr{background:var(--panel)}.ui .tb tbody tr:nth-child(even){background:color-mix(in srgb,var(--bar2) 55%,var(--bg))}.ui .tb .r{text-align:right}
+.ui .tb tbody tr[data-s=bad]{background:#4a0a0c;color:#ffb4a6}.ui .tb tbody tr{cursor:pointer}.ui .tb tbody tr:hover td{box-shadow:inset 0 1px var(--line),inset 0 -1px var(--line)}.ui .tb tbody tr[aria-selected=true]{background:#e9ebea;color:#121313}.ui .tb tr[aria-selected=true] .e{color:#3c4341}
+/* 读数块：四个角标，不闭合 */
+.ui .kv{position:relative;padding:12px 14px;--c:var(--line);background:linear-gradient(var(--c),var(--c)) 0 0/10px 1px,linear-gradient(var(--c),var(--c)) 0 0/1px 10px,linear-gradient(var(--c),var(--c)) 100% 0/10px 1px,linear-gradient(var(--c),var(--c)) 100% 0/1px 10px,linear-gradient(var(--c),var(--c)) 0 100%/10px 1px,linear-gradient(var(--c),var(--c)) 0 100%/1px 10px,linear-gradient(var(--c),var(--c)) 100% 100%/10px 1px,linear-gradient(var(--c),var(--c)) 100% 100%/1px 10px;background-repeat:no-repeat}
+.ui .kv div{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px solid color-mix(in srgb,var(--rule) 55%,transparent)}.ui .kv div:last-child{border:0}.ui .kv dt{color:var(--dim)}.ui .kv dd{font-weight:600;font-variant-numeric:tabular-nums}
+/* 进度：外框里填色，百分数写在右边 */
+.ui .pg{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:600}.ui .pg i{flex:1;height:30px;border:2px solid var(--line);padding:2px;background:#262929;display:block}.ui .pg i::before{content:"";display:block;height:100%;width:calc(var(--v)*1%);background:var(--ok)}.ui .pg.bad i::before{background:var(--bad)}
+/* 输入 */
+.ui .fd{display:flex;align-items:center;gap:8px}.ui .fd input:not([type=checkbox]),.ui .fd select{height:32px;padding:0 10px;border:1px solid var(--rule);background:#080a0a;border-radius:0}.ui .fd input::placeholder{color:#7f8783}
+.ui input[type=checkbox]{appearance:none;width:16px;height:16px;border:1.5px solid var(--line);margin:0;cursor:pointer}.ui input[type=checkbox]:checked{background:var(--line);box-shadow:inset 0 0 0 2px var(--bg)}
+/* 记录 */
+.ui .log{font-size:14px;line-height:1.7;color:var(--dim)}.ui .log li{display:grid;grid-template-columns:5.2em 1fr;gap:8px}.ui .log b{color:var(--ink);font-weight:500}
+@media(max-width:860px){.ui .hd{flex-wrap:wrap;height:auto;padding:12px 0 16px;gap:10px}.ui .hd .rt{display:none}.ui .tabs{order:3;width:100%}.ui .btn{height:44px;padding:0 14px}.ui label.fd{min-height:44px}.ui .tb td{height:44px}.ui .hide-s{display:none}}
+@media(prefers-reduced-motion:no-preference){.ui .status.bad b{animation:ui-bt 2.3s infinite}}
+@keyframes ui-bt{0%,46%{opacity:1}76%{opacity:.25}88%,100%{opacity:1}}

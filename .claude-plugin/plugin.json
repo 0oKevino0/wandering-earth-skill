@@ -1,0 +1,7 @@
+{
+  "name": "wandering-earth-ui",
+  "description": "做出《流浪地球2》那种样子的网页、屏幕界面、字卡和能三维打印的实物。Fan-made skill: Wandering Earth style pages, screens, brush titles and 3D-printable objects.",
+  "version": "1.0.0",
+  "author": { "name": "wandering-earth-skill contributors" },
+  "license": "MIT"
+}

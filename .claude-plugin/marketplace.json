@@ -1,0 +1,12 @@
+{
+  "name": "wandering-earth-skill",
+  "description": "非官方同人设计 skill：《流浪地球2》风格的画面、屏幕和实物",
+  "owner": { "name": "wandering-earth-skill contributors" },
+  "plugins": [
+    {
+      "name": "wandering-earth-ui",
+      "source": "./",
+      "description": "《流浪地球2》风格：网页、屏幕界面、毛笔字卡、三维打印"
+    }
+  ]
+}

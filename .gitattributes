@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.stl binary
+*.webp binary
+*.jpg binary
+*.png binary
+*.woff2 binary
+skills/**/*.js linguist-vendored=false
+skills/wandering-earth-ui/assets/lines/*.js linguist-generated

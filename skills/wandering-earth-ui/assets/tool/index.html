@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>冰原车队调度台</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="kit/fonts.css"><link rel="stylesheet" href="kit/ui.css">
+<style>
+body{margin:0;background:#0b0c0c}
+.lay{display:grid;grid-template-columns:minmax(440px,1.15fr) minmax(0,1fr);gap:18px;align-items:start}.stack{display:grid;gap:18px}
+.fl{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 12px}.top{display:grid;grid-template-columns:1fr 250px;gap:18px;padding:0 14px 14px}.act{display:flex;flex-wrap:wrap;gap:10px;padding:14px}
+.road{position:relative;height:150px;border:1px solid var(--rule);background:repeating-linear-gradient(90deg,#1b2120 0 1px,transparent 1px 10%),var(--panel);overflow:hidden}.road hr{position:absolute;left:0;right:0;bottom:38px;margin:0;border:0;height:2px;background:var(--line)}.road img{position:absolute;bottom:40px;width:74px;transform:translateX(-50%)}.road span{white-space:nowrap;position:absolute;bottom:10px;transform:translateX(-50%);font-size:13px;color:var(--dim)}.road span:first-of-type{transform:none}.road span:last-of-type{transform:translateX(-100%)}.road .mk{position:absolute;top:10px;left:12px;font-size:14px;color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.road img{transition:left .6s ease-out}}
+@media(max-width:860px){.lay,.top{grid-template-columns:1fr}}
+</style></head><body>
+<div class="ui" data-dept="base">
+<header class="hd">
+  <svg class="em" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="24" cy="24" r="22.6" stroke-width="1.6"/><circle cx="24" cy="24" r="18.4" stroke-width=".8"/><path d="M7.6 32.4L17 18.6l5 7L28.6 14.4 40.4 32.4" stroke-width="1.9"/><path d="M28.6 13V2.4M10.6 35.6h26.8M13.8 38.6h20.4" stroke-width="1.5"/></g></svg>
+  <h1>冰原车队调度台</h1>
+  <div class="fd"><label class="fd"><input type="checkbox" id="lost">断线演示</label></div>
+  <div class="rt">ROAD 07</div>
+</header>
+<main class="lay">
+  <div class="stack">
+  <section class="pane" aria-labelledby="t1">
+    <h2 id="t1">车队 <span class="e">Convoys</span><span class="r">演示数据</span></h2><div class="r3"></div>
+    <div class="fl" role="group" aria-label="按状态筛选" id="fl"></div>
+    <div class="in"><table class="tb"><thead><tr><th>车队</th><th>去向</th><th class="hide-s">车辆</th><th class="r">位置</th><th>状态</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+  <section class="pane" aria-labelledby="t4"><h2 id="t4">全路位置 <span class="e">All convoys on road 07</span><span class="r">0 到 38 km</span></h2><div class="r3"></div><div class="in"><svg id="map" role="img" aria-label="所有车队在七号路上的位置" style="width:100%;height:178px"></svg></div></section>
+  </div>
+  <div class="stack">
+    <section class="pane" aria-labelledby="t2">
+      <h2 id="t2"><span id="nm"></span> <span class="e" id="ne"></span><span class="r" id="tm"></span></h2><div class="r3"></div>
+      <div class="in"><div class="status" id="st" role="status"><b></b><span></span></div></div>
+      <div class="in"><div class="road" id="road" aria-hidden="true"><b class="mk" id="mk"></b><hr><img src="lines/truck-w.webp" alt=""><img src="lines/truck-w.webp" alt=""><img src="lines/truck-w.webp" alt=""><span style="left:12px">0 km</span><span style="left:50%">19 km 避让点</span><span style="left:calc(100% - 12px)">38 km</span></div></div>
+      <div class="top"><div class="stack" style="gap:12px;align-content:start"><div class="pg" id="pg"><i></i><span class="n"></span></div><p id="why" style="line-height:1.7"></p></div>
+      <dl class="kv" id="kv"></dl></div>
+      <div class="act"><button class="btn go" id="go"></button><button class="btn" id="hold"></button><button class="btn stop" id="lose">报失联</button></div>
+    </section>
+    <section class="pane" aria-labelledby="t3"><h2 id="t3">本班记录 <span class="e">Shift log</span></h2><div class="r3"></div><ol class="in log" id="log"></ol></section>
+  </div>
+</main>
+</div>
+<script>
+// 每一种状态一次说清四件事：大字、英文、为什么、下一步按钮叫什么
+const S = {
+  run:  { cn: '正在路上', en: 'On the road', tag: '在途', cls: 'ok', why: '车队按计划前进。前面 5 公里没有会车。', go: '让它继续', hold: '到避让点等' },
+  wait: { cn: '在避让点等', en: 'Holding at the passing place', tag: '等候', cls: 'wait', why: '对面有车队要先过。让出路面以后再放行。', go: '放行', hold: '继续等' },
+  gate: { cn: '还没出发', en: 'Not departed', tag: '待发', cls: 'off', why: '车辆已经编好，门口的犁雪车还没回来。', go: '放行', hold: '推迟 20 分钟' },
+  bad:  { cn: '失去联系', en: 'No answer', tag: '失联', cls: 'bad', why: '连续三次呼叫没有应答。派最近的一辆去看，别让后面的车跟上去。', go: '恢复联系', hold: '派车去看' }
+};
+const D = [['IC-351', '昆仑基地', 8, 27.4, 'run', 41], ['IC-358', '七号矿场', 6, 19, 'wait', 0], ['IC-365', '昆仑基地', 8, 12.6, 'run', 38], ['IC-372', '北港码头', 3, 0, 'gate', 0], ['IC-379', '昆仑基地', 8, 31.2, 'bad', 0], ['IC-386', '七号矿场', 5, 4.8, 'run', 44], ['IC-393', '北港码头', 6, 0, 'gate', 0]].map(([id, to, n, km, s, v]) => ({ id, to, n, km, s, v }));
+const $ = i => document.getElementById(i), two = n => String(n).padStart(2, '0'), clock = () => { const d = new Date(); return two(d.getHours()) + ':' + two(d.getMinutes()); };
+let cur = D[4], flt = '', off = false, log = [['—', '夜班交接：IC-379 在 31 公里处没有应答。']];
+const note = (id, t) => { log.unshift([clock(), id + ' ' + t]); log.length = Math.min(log.length, 8); };
+const draw = () => {
+  const k = S[cur.s]; $('fl').innerHTML = [['', '全部', D.length], ...Object.entries(S).map(([i, v]) => [i, v.tag, D.filter(d => d.s === i).length])].map(v => `<button class="btn" data-f="${v[0]}" aria-pressed="${flt === v[0]}">${v[1]} <span class="n">${v[2]}</span></button>`).join('');
+  $('rows').innerHTML = D.filter(d => !flt || d.s === flt).map(d => `<tr data-id="${d.id}" data-s="${d.s}" tabindex="0" aria-selected="${d === cur}"><td class="n">${d.id}</td><td>${d.to}</td><td class="hide-s n">${d.n}</td><td class="r n">${d.km.toFixed(1)} km</td><td><span class="tag ${S[d.s].cls}">${S[d.s].tag}</span></td></tr>`).join('') || '<tr><td colspan="5">这种状态下没有车队。</td></tr>';
+  $('nm').textContent = cur.id; $('ne').textContent = 'to ' + ({ 昆仑基地: 'Kunlun base', 七号矿场: 'Mine 7', 北港码头: 'North port' })[cur.to]; $('tm').textContent = off ? '最后更新 ' + off : '更新于 ' + clock();
+  const st = $('st'); st.className = 'status ' + (off ? 'stale' : { run: 'ok', bad: 'bad' }[cur.s] || ''); st.firstElementChild.textContent = off ? '数据过期' : k.cn; st.lastElementChild.textContent = off ? 'Link down, last known position shown' : k.en;
+  $('mk').textContent = cur.km ? cur.km.toFixed(1) + ' km' : '门口'; $('road').querySelectorAll('img').forEach((m, i) => { m.style.left = `calc(${40 - i * 80}px + (100% - 80px) * ${cur.km / 38})`; m.src = `lines/truck-${cur.s === 'bad' && !off ? 'r' : 'w'}.webp`; });
+  $('pg').style.setProperty('--v', cur.km / .38); $('pg').className = 'pg' + (cur.s === 'bad' ? ' bad' : ''); $('pg').lastElementChild.textContent = Math.round(cur.km / .38) + '%'; $('why').textContent = off ? '和车队的线路断了。下面是断线前最后一次的位置，不要按它放行。' : k.why;
+  // 全路图：上面一排是在路上的，压得太近就错开一行
+  const mw = $('map').clientWidth || 700, X = k => 16 + k / 38 * (mw - 32), on = D.filter(d => d.km > 0).sort((a, b) => a.km - b.km); let last = [-99, -99, -99];
+  $('map').innerHTML = `<g stroke="#747977" fill="none"><path d="M16 130H${mw - 16}" stroke="#f1f3f2" stroke-width="2"/>${Array.from({ length: 39 }, (_, i) => `<path d="M${X(i)} 130v${i % 10 ? i % 5 ? 5 : 9 : 14}"/>`).join('')}</g><g fill="#a6ada9" font-size="13">${[0, 10, 20, 30, 38].map(k => `<text x="${X(k)}" y="162" text-anchor="middle">${k}</text>`).join('')}</g>` + on.map(d => { const x = X(d.km), row = [0, 1, 2].find(i => x - last[i] > 92) ?? 2; last[row] = x; const y = 92 - row * 34, c = d.s === 'bad' ? '#ff7a62' : d.s === 'wait' ? '#f6ab8c' : '#35d07f', a = x > mw - 60 ? 'end' : 'middle'; return `<path d="M${x} ${y + 8}V130" stroke="${c}" stroke-dasharray="3 4"/><path d="M${x - 6} 122h12l-6 8z" fill="${c}"/><text x="${a === 'end' ? x + 14 : x}" y="${y}" text-anchor="${a}" font-size="15" font-weight="600" fill="${d === cur ? '#fff' : c}"${d === cur ? ' text-decoration="underline"' : ''}>${d.id}</text>`; }).join('');
+  $('kv').innerHTML = [['车辆', cur.n + ' 辆'], ['车速', cur.s === 'bad' ? '未测' : cur.v + ' km/h'], ['剩余', (38 - cur.km).toFixed(1) + ' km'], ['路面', '冰，有新雪']].map(v => `<div><dt>${v[0]}</dt><dd>${v[1]}</dd></div>`).join('');
+  $('go').textContent = k.go; $('hold').textContent = k.hold; for (const b of ['go', 'hold', 'lose']) $(b).disabled = !!off; $('lose').hidden = cur.s === 'bad'; $('log').innerHTML = log.map(v => `<li><span class="n">${v[0]}</span><b>${v[1]}</b></li>`).join('');
+};
+$('fl').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { flt = b.dataset.f; draw(); $('fl').querySelector(`[data-f="${flt}"]`).focus(); } };
+const pick = e => { const r = e.target.closest('tr[data-id]'); if (r) { cur = D.find(d => d.id === r.dataset.id); draw(); $('rows').querySelector(`[data-id="${cur.id}"]`)?.focus(); } };
+$('rows').onclick = pick; $('rows').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } };
+$('go').onclick = () => { const was = cur.s; if (was !== 'run') { cur.s = 'run'; cur.v = 36; } note(cur.id, was === 'bad' ? '恢复联系，继续前进。' : was === 'run' ? '确认继续。' : '放行。'); draw(); };
+$('hold').onclick = () => { const t = { run: '到 19 公里避让点等。', wait: '继续等。', gate: '推迟 20 分钟。', bad: '派最近的一辆去看。' }[cur.s]; if (cur.s === 'run') { cur.s = 'wait'; cur.v = 0; cur.km = Math.max(cur.km, 19); } note(cur.id, t); draw(); };
+$('lose').onclick = () => { cur.s = 'bad'; cur.v = 0; note(cur.id, '报失联。'); draw(); }; $('lost').onchange = e => { off = e.target.checked ? clock() : false; note('线路', off ? '断开。' : '恢复。'); draw(); };
+draw(); addEventListener('resize', draw);
+</script>
+</body></html>
