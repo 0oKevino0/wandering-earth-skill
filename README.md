@@ -20,16 +20,19 @@ So a page for a bakery doesn't look like a page for a robotics club. The one abo
 
 ## What it makes
 
-- **Pages.** Brush-written titles in English or Chinese, shots that push from a room into a monitor, then a section with the facts, the list and one button.
+- **Pages.** Big brush titles, shots that push from a room into a monitor, then a section with the facts, the list and one button.
+- **Lettering.** Chinese and English in one hand. The English alphabet was written for this project, stroke by stroke, the way someone trained in Chinese running script would write it. Two of the same letter in one word never look alike.
 - **Screens.** Dense boards in five department palettes, with one thing going wrong on each. Every number on them follows from a short list of facts.
 - **Software people really use.** The same look with readable type, keyboard access and honest empty and offline states.
 - **Printable objects.** How to choose between "reads as a building" and "reads as a tool", block out the mass, split it into parts, paint, weather and light it. Comes with a parts library and three printability checks.
+
+![Red brush lettering: the Chinese word for ignition beside the English word IGNITION, then the whole alphabet, the digits, and a place name in both languages](docs/brush.jpg)
 
 | Megastructure: engine lamp | Equipment: desktop tool crate |
 |---|---|
 | ![Engine lamp, rendering](skills/wandering-earth-ui/references/print-lamp.jpg) | ![Tool crate, rendering](skills/wandering-earth-ui/references/print-caddy.jpg) |
 
-Both pictures are renderings.
+The lamp and the crate are renderings.
 
 ## Install
 

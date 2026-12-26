@@ -141,7 +141,7 @@ python scripts/new_page.py mysite --from club        # 三场戏加正文，英�
 1. `kit/fonts.css`、`screens.css`、`film.css` 的内容放进 `<style>`，里面的 `url(fonts/…)` 换成 data 网址；放不下就删掉那一行，用系统字体顶着。
 2. 图片全部转成 data 网址，放进一个对象，写在所有脚本前面：`<script>window.ASSETS = { 'plates/tower.webp': 'data:image/webp;base64,…' }</script>`。页面和屏幕里照旧写 `plates/tower.webp`，引擎会自己去对象里找。页面里的 `<img>` 要写 `data-src`，写成 `src` 的不会去找。
 3. `plates.js`、机器的 `.js`、`screens.js`、`wire.js`、`film.js`、`boards.js` 依次放进 `<script>`。
-4. 毛笔字没有图，就用 `brush.js`，把 `Brush.font` 指到能打开的字体网址。
+4. 毛笔字没有图，就用 `brush.js`，中文要把 `Brush.font` 指到能打开的字体网址，英文不用字体。
 
 ## 交付之前
 

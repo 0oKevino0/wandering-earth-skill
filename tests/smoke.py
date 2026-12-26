@@ -52,6 +52,7 @@ JOBS = [
         [s('brush.py'), 'BUILD IT', '-o', t('single', 'ink', 'build.webp'), '--role', 'line'],
         'single/ink/build.webp',
     ),
+    ('page', [os.path.join(ROOT, 'tests', 'letters.py'), t('letters')], 'letters/browser.png'),
     (
         'page',
         [

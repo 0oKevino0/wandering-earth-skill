@@ -6,11 +6,11 @@
 |---|---|---|
 | 实景图、房间、人、机器、线框模型、毛笔字图片 | 自己建模、渲染、生成，没有用电影素材 | CC BY-NC 4.0：署名、不商用，见 `LICENSE.txt` |
 | 发动机台灯、桌面工具舱的造型和零件（`assets/print/`） | 自己设计，原创造型，不是片中某一件的复制 | 同上 |
+| 英文、数字、标点的毛笔笔画（`assets/kit/brush.js` 里的 `LETTERS`） | 照行书笔法自己写的 | 在代码里，和代码一样是 MIT |
 | 地球影像（`moon-thrusters`、`earth-engines`、`globe`） | NASA Blue Marble、Black Marble，经 npm 包 three-globe | 影像为公有领域；three-globe 为 MIT，© 2019 Vasco Asturiano |
 | 月面（`moon-thrusters`、`moon`） | 环形山和明暗全部由 `moon_tex.py` 生成，没有用现成的月面图 | 同第一行 |
 | 海岸线（`map.js`） | Natural Earth | 公有领域 |
 | 志莽行书 Zhi Mang Xing | ZhiMangXing Project Authors，Google Fonts | SIL OFL 1.1，授权文本在 `scripts/fonts/` |
-| Protest Revolution（英文毛笔大字） | The Protest Project Authors，Google Fonts | SIL OFL 1.1，授权文本在 `scripts/fonts/` |
 | Rajdhani | Indian Type Foundry | SIL OFL 1.1，授权文本在 `assets/kit/fonts/` |
 | D-DIN | Datto，照德国工业标准 DIN 1451 做的 | SIL OFL 1.1，同上 |
 | 思源黑体 / Noto Sans SC Medium（4135 字的子集） | Adobe、Google | SIL OFL 1.1，同上 |
@@ -21,7 +21,7 @@
 
 ## 界面语法参考
 
-Behai_Design 在站酷发布的《流浪地球2》界面还原作品 https://www.zcool.com.cn/work/ZNjUzNzExMzY=.html 。那是影迷独立完成的还原，不是片方文件。这里学的是版式规律（分栏、线条、密度、状态的样子），屏幕、机器和文字都是另外画的。看它可以，照搬它的某一块屏不行。
+Behai_Design 在站酷发布的《流浪地球2》界面还原作品 https://www.zcool.com.cn/work/ZNjUzNzExMzY=.html 。那是影迷独立完成的还原，不是片方文件。这里学的是版式规律（分栏、线条、密度、状态的样子），屏幕、机器和文字都是另外画的。它抬头字卡里夹着几个毛笔写的字母和数字，英文毛笔的粗细和收笔参考了那种写法，整套字母是另外写的。看它可以，照搬它的某一块屏不行。
 
 ## 想自己看资料
 

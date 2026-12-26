@@ -454,8 +454,8 @@ def truck(y, dx, rz=0, cargo=True, away=True):
             txt('07', 'din-700', 0.80, (-0.95, -5.925, 2.95), wht)
             txt(
                 NAME[0],
-                'protest-revolution' if NAME[0].isascii() else 'zhi-mang-xing',
-                min(0.46, 2.5 / len(NAME[0])) if NAME[0].isascii() else 0.66,
+                'raj-700' if NAME[0].isascii() else 'zhi-mang-xing',  # 车上的英文是喷漆编号，不用毛笔
+                min(0.38, 2.05 / len(NAME[0])) if NAME[0].isascii() else 0.66,
                 (0.95, -5.925, 3.42),
                 wht,
             )

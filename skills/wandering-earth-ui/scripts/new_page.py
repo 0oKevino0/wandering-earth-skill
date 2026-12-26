@@ -150,12 +150,9 @@ def inline(d, out):
     h = re.sub(
         r'(?<!data-)src="((?:plates|ink|lines)/[^"]+)"', lambda m: f'src="{img[m[1]]}"' if m[1] in img else m[0], h
     )
-    for bf in (
-        'kit/fonts/zhi-mang-xing.woff2',
-        'kit/fonts/protest-revolution.woff2',
-    ):  # 用了 brush.js 的页面，字体也带上
-        if bf in k and bf in h:
-            h = h.replace(bf, uri(bf))
+    bf = 'kit/fonts/zhi-mang-xing.woff2'  # 用 brush.js 写中文的页面，字体也带上
+    if bf in k and bf in h:
+        h = h.replace(bf, uri(bf))
     h = h.replace('</head>', '<script>window.ASSETS=' + json.dumps(img) + '</script></head>', 1)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     open(out, 'w', encoding='utf-8').write(h)
