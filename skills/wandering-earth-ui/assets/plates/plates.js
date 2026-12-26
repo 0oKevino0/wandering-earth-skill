@@ -4,7 +4,23 @@
    d 是镜头到屏幕的米数，people 是镜头到前面那些人的米数。推镜头的速度差就靠这两个数。 */
 window.PLATES = {
   rooms: {
-    tower: { back: 'plates/tower.webp', front: 'plates/tower-people.webp', w: 2400, h: 1200, screen: [.356859, .473161, .286282], d: 5.03, people: 3.7 },   // 白天的控制塔台，窗外是在建的发动机
-    hall:  { back: 'plates/hall.webp',  front: 'plates/hall-people.webp',  w: 2400, h: 1200, screen: [.31, .172917, .38], d: 25, people: 3.8 }               // 暗的地下指挥大厅，正面一整面屏幕墙
-  }
+    tower: {
+      back: 'plates/tower.webp',
+      front: 'plates/tower-people.webp',
+      w: 2400,
+      h: 1200,
+      screen: [0.356859, 0.473161, 0.286282],
+      d: 5.03,
+      people: 3.7,
+    }, // 白天的控制塔台，窗外是在建的发动机
+    hall: {
+      back: 'plates/hall.webp',
+      front: 'plates/hall-people.webp',
+      w: 2400,
+      h: 1200,
+      screen: [0.31, 0.172917, 0.38],
+      d: 25,
+      people: 3.8,
+    }, // 暗的地下指挥大厅，正面一整面屏幕墙
+  },
 };

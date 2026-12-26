@@ -1,33 +1,201 @@
 /* 屏幕里的动效和弹窗过渡。配合 screens.js */
-.bd{position:relative;width:100%;aspect-ratio:16/9;background:#0b0c0c;overflow:hidden;font-family:"WE Raj N","WE Hei",sans-serif;font-weight:500;line-height:1;contain:strict}
-.bd svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.bd svg text{white-space:pre}
-.bd svg.tp{pointer-events:none}.bd svg.tp .btn{pointer-events:auto}
-.bd canvas{position:absolute;display:block;pointer-events:none}
-.bd .btn{cursor:pointer;outline:none}.bd .btn:hover rect{filter:brightness(1.35)}.bd .btn:focus-visible rect{stroke:#e6b04a;stroke-width:3}
-.bd .dig{font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:no-preference){
-.bd .bt{animation:bt 2.3s infinite}
-.bd .chv{animation:chv 1.7s linear infinite}.bd .chv.dn{animation-name:chvd}
-.bd .cab{animation:cab 17s ease-in-out infinite alternate}
-.bd .swp{animation:spin 6.5s linear infinite}
-.bd .rot{animation:spin 60s linear infinite;transform-box:fill-box;transform-origin:center}
-.bd .pul{animation:pul 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
-.bd .flm{animation:flm .13s infinite alternate;transform-box:fill-box;transform-origin:100% 50%}
-.bd .plume{animation:flm2 .11s infinite alternate}
-.bd .dsh{animation:dsh 1.2s linear infinite}
-.off *{animation-play-state:paused!important}
+.bd {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #0b0c0c;
+  overflow: hidden;
+  font-family: 'WE Raj N', 'WE Hei', sans-serif;
+  font-weight: 500;
+  line-height: 1;
+  contain: strict;
 }
-@keyframes bt{0%,46%{opacity:1}76%{opacity:0}88%,100%{opacity:1}}
-@keyframes chv{0%{transform:translateY(34px);opacity:0}25%,70%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
-@keyframes chvd{0%{transform:translateY(-34px);opacity:0}25%,70%{opacity:1}100%{transform:translateY(34px);opacity:0}}
-@keyframes cab{to{transform:translateY(var(--d))}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pul{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.25);opacity:.1}}
-@keyframes flm{from{opacity:.86}to{opacity:1;transform:scaleX(1.05)}}
-@keyframes flm2{from{opacity:.82}to{opacity:1}}
-@keyframes dsh{to{stroke-dashoffset:-26}}
+.bd svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.bd svg text {
+  white-space: pre;
+}
+.bd svg.tp {
+  pointer-events: none;
+}
+.bd svg.tp .btn {
+  pointer-events: auto;
+}
+.bd canvas {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.bd .btn {
+  cursor: pointer;
+  outline: none;
+}
+.bd .btn:hover rect {
+  filter: brightness(1.35);
+}
+.bd .btn:focus-visible rect {
+  stroke: #e6b04a;
+  stroke-width: 3;
+}
+.bd .dig {
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bd .bt {
+    animation: bt 2.3s infinite;
+  }
+  .bd .chv {
+    animation: chv 1.7s linear infinite;
+  }
+  .bd .chv.dn {
+    animation-name: chvd;
+  }
+  .bd .cab {
+    animation: cab 17s ease-in-out infinite alternate;
+  }
+  .bd .swp {
+    animation: spin 6.5s linear infinite;
+  }
+  .bd .rot {
+    animation: spin 60s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .bd .pul {
+    animation: pul 1.6s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .bd .flm {
+    animation: flm 0.13s infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 100% 50%;
+  }
+  .bd .plume {
+    animation: flm2 0.11s infinite alternate;
+  }
+  .bd .dsh {
+    animation: dsh 1.2s linear infinite;
+  }
+  .off * {
+    animation-play-state: paused !important;
+  }
+}
+@keyframes bt {
+  0%,
+  46% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 0;
+  }
+  88%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes chv {
+  0% {
+    transform: translateY(34px);
+    opacity: 0;
+  }
+  25%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+}
+@keyframes chvd {
+  0% {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+  25%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(34px);
+    opacity: 0;
+  }
+}
+@keyframes cab {
+  to {
+    transform: translateY(var(--d));
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pul {
+  0% {
+    transform: scale(0.55);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0.1;
+  }
+}
+@keyframes flm {
+  from {
+    opacity: 0.86;
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1.05);
+  }
+}
+@keyframes flm2 {
+  from {
+    opacity: 0.82;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dsh {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
 /* 弹窗和完成横条：类名 h 是还没弹出来的样子 */
-.win,.wbn{transition:transform .38s cubic-bezier(.2,.8,.25,1),opacity .3s linear}.wb{transition:opacity .25s linear .3s}
-.win.h{transform:scale(.46);opacity:0}.win.h .wb{opacity:0}.wbn{transition-duration:.24s}.wbn.h{transform:scale(.6);opacity:0}
-.bd .ln{opacity:1}.bd .ln.h{opacity:0}
+.win,
+.wbn {
+  transition:
+    transform 0.38s cubic-bezier(0.2, 0.8, 0.25, 1),
+    opacity 0.3s linear;
+}
+.wb {
+  transition: opacity 0.25s linear 0.3s;
+}
+.win.h {
+  transform: scale(0.46);
+  opacity: 0;
+}
+.win.h .wb {
+  opacity: 0;
+}
+.wbn {
+  transition-duration: 0.24s;
+}
+.wbn.h {
+  transform: scale(0.6);
+  opacity: 0;
+}
+.bd .ln {
+  opacity: 1;
+}
+.bd .ln.h {
+  opacity: 0;
+}
