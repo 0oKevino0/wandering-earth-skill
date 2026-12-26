@@ -371,7 +371,7 @@
         },
         { id: 'parts', name: 'Parts', label: 'Parts shelf with seventy-two bins. The bin for 18-tooth sprockets is empty', draw: parts },
       ],
-      toggles: [{ id: 'fixed', name: 'Change the sprocket', tab: 'lift' }],
+      toggles: [{ id: 'fixed', name: 'Fix the lift', tab: 'lift' }],
       state: { fixed: false },
     },
   };

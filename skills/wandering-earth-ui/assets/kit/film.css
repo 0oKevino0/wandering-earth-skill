@@ -4,7 +4,8 @@
   --ink: #f1ede3;
   --dim: #b4bab8;
   --mark: #e8431a;
-  --bar: 46px;
+  --safe: env(safe-area-inset-bottom, 0px); /* iPhone 底部那条横线占的高度 */
+  --bar: calc(46px + var(--safe));
   --lt: 0px;
   --lb: 0px;
   --hei: 'WE Hei', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -402,7 +403,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 max(18px, 2vw);
+  padding: 0 max(18px, 2vw) var(--safe);
   font: 500 13.5px/1 var(--cn);
   letter-spacing: 0.06em;
 }
@@ -792,10 +793,10 @@ a {
 
 @media (max-width: 859px) {
   :root {
-    --bar: 50px;
+    --bar: calc(50px + var(--safe));
   }
   #bar {
-    padding: 0 6px;
+    padding: 0 6px var(--safe);
     justify-content: center;
   }
   #bar nav {

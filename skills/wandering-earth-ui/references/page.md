@@ -93,7 +93,7 @@ python scripts/new_page.py mysite --from club        # 三场戏加正文，英�
     <div class="txt"><p class="lead">两三句话，说清这是什么、差什么。</p><p>再一段，打消顾虑。</p></div>
     <table class="list"><thead><tr><th scope="col">岗位</th><th scope="col">做什么</th><th scope="col">时间</th></tr></thead>
       <tbody><tr><td><b>1</b>升降架</td><td>换掉弯的链轮，让它升过 92 厘米。</td><td>每周 4 小时</td></tr></tbody></table>
-    <p class="acts"><a class="do" href="mailto:…">报名</a><span>或者周二下午直接来</span></p>
+    <p class="acts"><a class="do" href="mailto:join@…">报名</a><span>join@…，或者周二下午直接来</span></p>
   </div>
 </section>
 ```
@@ -111,7 +111,7 @@ python scripts/new_page.py mysite --from club        # 三场戏加正文，英�
 
 - **必须让人知道的事都要写进正文**，时间、地点、价钱、怎么报名，不能只出现在屏幕里。屏里的字是画面，手机上读不全，读屏软件也读不到。
 - 后面有正文的页面，片子放三场就够，别让人滚二十屏才看到报名。用键盘的人第一下 Tab 就是“跳过片子，看正文”，引擎自动加。
-- 按钮写按下去会发生什么：`报名`、`写信问一个位置`。不写 `立即开启`。
+- 按钮写按下去会发生什么：`报名`、`写信问一个位置`。不写 `立即开启`。按钮是写信或打电话的，旁边把地址、号码也写成看得见的字：不少人的浏览器点了没有反应。
 - 不加圆角卡片、阴影和图标。这一块靠亮线、灰表头和大数字撑起来，和屏幕是同一套东西。
 - 非官方声明、出处放在最后一块的末尾，用 `<small>`。
 
