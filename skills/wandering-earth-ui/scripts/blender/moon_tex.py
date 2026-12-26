@@ -1,6 +1,7 @@
 """月球贴图：环形山、辐射纹、月海的大块明暗全是生成的，没有用任何现成的月面图。python moon_tex.py
 画月球背面足够；正面的月海形状不会和真的一样，要真的就用 NASA 的 CGI Moon Kit（公有领域）自己换掉 moon_a.jpg。"""
 import os, numpy as np, cv2, math; TEX=os.environ.get('WE_TEX','tex')+'/'; os.makedirs(TEX,exist_ok=True)
+def imw(p,x,q=()): cv2.imencode(os.path.splitext(p)[1],x,list(q))[1].tofile(p)
 W,H=4096,2048; rs=np.random.RandomState(11)
 def cloud(ks):      # 左右接得上的低频噪声
     o=np.zeros((256,512),'f4')
@@ -29,4 +30,4 @@ for lo,la,rr in((-.19,-.75,.024),(-.35,.17,.026),(-.66,.14,.012),(.75,-.16,.011)
 n=sum(cv2.resize(rs.rand(8*2**k,16*2**k).astype('f4'),(W,H),interpolation=cv2.INTER_CUBIC)*.5**k for k in range(8)); n=(n-n.min())/np.ptp(n)
 hgt+= (n-.5)*.55*np.clip((alb-.30)*4,.15,1)
 a=np.clip(alb*.95+.02,0,1); a=np.clip((a-.52)*1.9+.46,0.10,1)*(.74+.52*n)+ray*.30; a=np.clip(a,0,1)
-h=(hgt-hgt.min())/np.ptp(hgt); cv2.imwrite(TEX+'moon_h.png',(h*65535).astype('u2')); cv2.imwrite(TEX+'moon_a.jpg',(a*235).astype('u1'),[1,92]); print(alb.min(),alb.max(),hgt.min(),hgt.max())
+h=(hgt-hgt.min())/np.ptp(hgt); imw(TEX+'moon_h.png',(h*65535).astype('u2')); imw(TEX+'moon_a.jpg',(a*235).astype('u1'),[1,92]); print(alb.min(),alb.max(),hgt.min(),hgt.max())

@@ -10,6 +10,7 @@
 灯照流明算，不照好看算：model.json 里写多少流明就有多亮，所以这张图能看出光到底够不够。
 两核 CPU：1500 × 1000 的一张大约 3 到 4 分钟，--draft 一分钟以内。需要 pip install bpy numpy opencv-python-headless OpenEXR"""
 import argparse,json,math,os,random,subprocess,sys,tempfile
+for _s in(sys.stdout,sys.stderr): getattr(_s,'reconfigure',lambda **k:0)(encoding='utf-8',errors='replace')     # Windows 默认不是 UTF-8，不改这里一输出中文就报错
 P=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); P.add_argument('model'); P.add_argument('--view',default='day',choices=['clay','parts','day','lit','steps']); P.add_argument('-o','--out',default='product.jpg'); P.add_argument('--az',type=float,default=16); P.add_argument('--el',type=float,default=10); P.add_argument('--lens',type=float,default=70); P.add_argument('--fit',type=float,default=.86); P.add_argument('--cam',type=float,nargs=3); P.add_argument('--look',type=float,nargs=3); P.add_argument('--fstop',type=float,default=0)
 P.add_argument('--size',type=int,nargs=2); P.add_argument('--samples',type=int); P.add_argument('--draft',action='store_true'); P.add_argument('--wear',type=float,default=1); P.add_argument('--screen'); P.add_argument('--city',action='store_true'); P.add_argument('--tools',action='store_true'); P.add_argument('--exposure',type=float); P.add_argument('--clay',help='四格图第一格用哪个文件夹（只有大体块的那个模型），默认用同一个'); a=P.parse_args()
 import numpy as np
@@ -26,15 +27,15 @@ if a.view=='steps':
     import cv2
     W,H=a.size or (640,900); T=tempfile.mkdtemp(); me=[sys.executable,os.path.abspath(__file__)]; keep=['--az',a.az,'--el',a.el,'--lens',a.lens,'--fit',a.fit,'--wear',a.wear]+(['--draft'] if a.draft else [])+(['--samples',a.samples] if a.samples else [])
     for v in('clay','parts','day','lit'):
-        r=subprocess.run([str(x) for x in me+[a.clay if v=='clay' and a.clay else a.model,'--view',v,'-o',f'{T}/{v}.png','--size',W,H]+keep],capture_output=True,text=True); print(v,'好了' if os.path.exists(f'{T}/{v}.png') else r.stdout[-800:]+r.stderr[-1500:],flush=True)
-    I=[cv2.imread(f'{T}/{v}.png') for v in('clay','parts','day','lit')]; h=I[0].shape[0]; bar=np.full((h,6,3),12,'u1'); g=np.hstack([x for i in I for x in(i,bar)][:-1]); cv2.imencode('.jpg',g,[cv2.IMWRITE_JPEG_QUALITY,92])[1].tofile(a.out); print('存好',a.out); sys.exit()
+        r=subprocess.run([str(x) for x in me+[a.clay if v=='clay' and a.clay else a.model,'--view',v,'-o',f'{T}/{v}.png','--size',W,H]+keep],capture_output=True,encoding='utf-8',errors='replace'); print(v,'好了' if os.path.exists(f'{T}/{v}.png') else r.stdout[-800:]+r.stderr[-1500:],flush=True)
+    I=[cv2.imdecode(np.fromfile(f'{T}/{v}.png','u1'),1) for v in('clay','parts','day','lit')]; h=I[0].shape[0]; bar=np.full((h,6,3),12,'u1'); g=np.hstack([x for i in I for x in(i,bar)][:-1]); cv2.imencode('.jpg',g,[cv2.IMWRITE_JPEG_QUALITY,92])[1].tofile(a.out); print('存好',a.out); sys.exit()
 
 import bpy
 from mathutils import Matrix,Vector
 from mathutils.bvhtree import BVHTree
 W,H=a.size or (1600,1000); SPP=a.samples or (120 if a.view=='lit' else 72)
 if a.draft: k=min(1,800/max(W,H)); W,H=int(W*k),int(H*k); SPP=min(SPP,24)
-S=.001; LIT=a.view=='lit'; D=json.load(open(a.model+'/model.json')); bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene        # 毫米建模，渲染时缩成米，景深才对
+S=.001; LIT=a.view=='lit'; D=json.load(open(a.model+'/model.json',encoding='utf-8')); bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene        # 毫米建模，渲染时缩成米，景深才对
 def srgb(h): h=h.lstrip('#'); v=[int(h[i:i+2],16)/255 for i in(0,2,4)]; return tuple(((c+.055)/1.055)**2.4 if c>.04045 else c/12.92 for c in v)
 class N:
     """写着色节点的短手"""

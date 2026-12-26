@@ -11,11 +11,12 @@
     d.hdim(16, 144, y=55, text="128", tag="A"); d.vdim(14, 70, text="56")
     svg = d.svg()
 
-命令行：python drawing.py demo > overlay.svg     两块板的孔距对不上，叠在一起看
+命令行：python drawing.py demo -o overlay.svg     两块板的孔距对不上，叠在一起看
 字体用套件里的 WE Raj N、WE DIN N、WE Hei，页面要加载 kit/fonts.css；单独存成 svg 时会退回系统字体。
 """
 import itertools
 import sys
+for _s in(sys.stdout,sys.stderr): getattr(_s,'reconfigure',lambda **k:0)(encoding='utf-8',errors='replace')     # Windows 默认不是 UTF-8，不改这里一输出中文就报错
 
 # 字母和编号用 Rajdhani，尺寸数字用 D-DIN，中文用思源黑体 Medium；类名留给页面改样式
 EN = 'class="t-code" font-family="WE Raj N, Rajdhani, Noto Sans SC, sans-serif"'
@@ -191,8 +192,14 @@ def demo():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "demo":
-        sys.stdout.write(demo().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1))
+    args = sys.argv[1:]
+    if args[:1] == ["demo"]:
+        svg = demo().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
+        if "-o" in args:
+            with open(args[args.index("-o") + 1], "w", encoding="utf-8") as f:
+                f.write(svg)
+        else:
+            sys.stdout.write(svg)
     else:
-        sys.stderr.write(__doc__)
-        sys.exit(2)
+        print(__doc__)
+        sys.exit(0 if {"-h", "--help"} & set(args) else 2)

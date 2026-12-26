@@ -2,19 +2,21 @@
    用法一：页面里写 <img class="ink l1" data-brush="北港码头" data-role="card" alt="北港码头">，加载本文件后自动写好。
    用法二：const c = await Brush.write('点火', { role: 'hit', seed: 4 })，得到一张透明底的 canvas。
    role：title 片名（红）  hit 两三个字的重击（红，最干）  card 地名（米白）  line 地名下面那一行（米白，最干净）
-   字形是志莽行书（SIL OFL 1.1）。把 scripts/fonts/zhi-mang-xing.woff2 复制到页面的 kit/fonts/；放在别处就先设 Brush.font = '网址'。
+   中文字形是志莽行书，英文是 Protest Revolution（都是 SIL OFL 1.1）。把 scripts/fonts/ 里要用的那一个复制到页面的 kit/fonts/；
+   放在别处就先设 Brush.font = '中文字体网址'、Brush.fontEn = '英文字体网址'。只写英文时不会去取中文字体。英文用大写，一行最多三个词。
    换 seed 就换一张脸。写完要看图，挑一张好的。 */
 (() => {
   const ROLE = { title: { H: 620, dry: .40, splat: 1, fray: 1, rgb: [206, 44, 28], tone: .30 }, hit: { H: 620, dry: .46, splat: 1.5, fray: 1, rgb: [206, 44, 28], tone: .30 }, card: { H: 380, dry: .28, splat: .5, fray: .55, rgb: [240, 236, 226], tone: .10 }, line: { H: 330, dry: .28, splat: .4, fray: .5, rgb: [240, 236, 226], tone: .10 } };
   const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const clip = x => x < 0 ? 0 : x > 1 ? 1 : x, FAM = 'WE Brush'; let ready;
+  const clip = x => x < 0 ? 0 : x > 1 ? 1 : x, FAM = 'WE Brush', FAM_EN = 'WE Brush EN', LATIN = c => c.codePointAt(0) < 0x250, got = {};
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
-  const load = () => ready ??= new FontFace(FAM, `url(${Brush.font})`).load().then(f => (document.fonts.add(f), f));
+  const face = (n, u) => got[n + u] ??= new FontFace(n, `url(${u})`).load().then(f => (document.fonts.add(f), f));
+  const load = t => { const c = [...t].filter(x => x !== ' '); return Promise.all([c.some(x => !LATIN(x)) && face(FAM, Brush.font), c.some(LATIN) && face(FAM_EN, Brush.fontEn)]); };
 
-  // 单个字：转一点、拉宽一点，裁到墨的边
-  const glyph = (ch, z, rot, sx) => { const S = Math.ceil(z * 2.2), c = canvas(S, S), g = c.getContext('2d', { willReadFrequently: true }); g.translate(S / 2, S / 2); g.rotate(-rot * Math.PI / 180); g.scale(sx, 1); g.font = `${z}px "${FAM}"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(ch, 0, 0); const d = g.getImageData(0, 0, S, S).data; let a = S, b = 0, e = S, f = 0, ink = 0; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (d[(y * S + x) * 4 + 3] > 40) { ink++; if (x < a) a = x; if (x > b) b = x; if (y < e) e = y; if (y > f) f = y; } return { c, x: a, y: e, w: b - a + 1, h: f - e + 1, ink: ink / z / z }; };
+  // 单个字：转一点、拉宽一点，裁到墨的边。英文按基线放，off 是墨迹中心离中线多远，不然句点会飘到半空
+  const glyph = (ch, z, rot, sx) => { const S = Math.ceil(z * 2.2), c = canvas(S, S), g = c.getContext('2d', { willReadFrequently: true }); g.translate(S / 2, S / 2); g.rotate(-rot * Math.PI / 180); g.scale(sx, 1); const en = LATIN(ch); g.font = `${z}px "${en ? FAM_EN : FAM}"`; g.textAlign = 'center'; g.textBaseline = en ? 'alphabetic' : 'middle'; g.fillStyle = '#fff'; const cap = en ? g.measureText('H') : 0; g.fillText(ch, 0, en ? (cap.actualBoundingBoxAscent - cap.actualBoundingBoxDescent) / 2 : 0); const d = g.getImageData(0, 0, S, S).data; let a = S, b = 0, e = S, f = 0, ink = 0; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (d[(y * S + x) * 4 + 3] > 40) { ink++; if (x < a) a = x; if (x > b) b = x; if (y < e) e = y; if (y > f) f = y; } return { c, x: a, y: e, w: b - a + 1, h: f - e + 1, ink: ink / z / z, off: en ? (e + f + 1) / 2 - S / 2 : 0 }; };
   // 自动排：首尾略大，矮字压低拉宽，每个字转一点、错一点
-  const auto = (t, seed) => { const r = rng(seed * 7 + 3), u = (a, b) => a + (b - a) * r(), n = [...t]; return n.map((ch, i) => { const g = glyph(ch, 120, 0, 1); let s = 1 + u(-.05, .05) + (i && i < n.length - 1 ? 0 : .05), dy = u(-.025, .03), sx = 1; if (g.h / 120 < .55) { dy += .05; sx = 1.08; } if (g.ink < .13) s *= .95; return [ch, s, i ? u(.01, .035) : 0, dy, u(-2.2, 2.2), sx]; }); };
+  const auto = (t, seed) => { const r = rng(seed * 7 + 3), u = (a, b) => a + (b - a) * r(), n = [...t]; return n.flatMap((ch, i) => { if (ch === ' ') return []; const sp = i && n[i - 1] === ' ' ? .30 : 0; if (LATIN(ch)) return [[ch, 1 + u(-.05, .05) + (i && i < n.length - 1 ? 0 : .07), i ? sp + u(.015, .045) : 0, u(-.03, .03), u(-1.8, 1.8), 1]]; const g = glyph(ch, 120, 0, 1); let s = 1 + u(-.05, .05) + (i && i < n.length - 1 ? 0 : .05), dy = u(-.025, .03), sx = 1; if (g.h / 120 < .55) { dy += .05; sx = 1.08; } if (g.ink < .13) s *= .95; return [[ch, s, i ? sp + u(.01, .035) : 0, dy, u(-2.2, 2.2), sx]]; }); };
   const parse = s => s.trim().split(/\s+/).map(t => { const [c, v] = t.split(':'), n = v.split(',').map(Number); return [c, n[0] ?? 1, n[1] ?? 0, n[2] ?? 0, n[3] ?? 0, n[4] ?? 1]; });
 
   // 平滑噪声：先撒格点再插值
@@ -42,8 +44,8 @@
   };
 
   const write = async (text, opt = {}) => {
-    await load(); const o = Object.assign({}, ROLE[opt.role || 'card'], opt), H = o.H, seed = o.seed ?? 3, r = rng(seed * 31 + 5), items = o.set ? parse(o.set) : auto(text, seed), U = H / 1000, pad = Math.ceil(H * .16); let x = 0;
-    const gl = items.map(([ch, s, gap, dy, rot, sx]) => { const g = glyph(ch, s * H, rot, sx); x += gap * H; const it = [g, x, dy * H]; x += g.w; return it; }), top = Math.min(...gl.map(([g, , y]) => y - g.h / 2)), bot = Math.max(...gl.map(([g, , y]) => y + g.h / 2)), c = canvas(x + 2 * pad, bot - top + 2 * pad), g2 = c.getContext('2d', { willReadFrequently: true });
+    text = text.trim().replace(/\s+/g, ' '); await load(text); const o = Object.assign({}, ROLE[opt.role || 'card'], opt), H = o.H, seed = o.seed ?? 3, r = rng(seed * 31 + 5), items = o.set ? parse(o.set) : auto(text, seed), U = H / 1000, pad = Math.ceil(H * .16); let x = 0;
+    const gl = items.map(([ch, s, gap, dy, rot, sx]) => { const g = glyph(ch, s * H, rot, sx); x += gap * H; const it = [g, x, dy * H + g.off]; x += g.w; return it; }), top = Math.min(...gl.map(([g, , y]) => y - g.h / 2)), bot = Math.max(...gl.map(([g, , y]) => y + g.h / 2)), c = canvas(x + 2 * pad, bot - top + 2 * pad), g2 = c.getContext('2d', { willReadFrequently: true });
     for (const [g, X, y] of gl) g2.drawImage(g.c, g.x, g.y, g.w, g.h, X + pad, y - g.h / 2 - top + pad, g.w, g.h); const w = c.width, h = c.height, im = g2.getImageData(0, 0, w, h), m = new Float32Array(w * h); for (let i = 0; i < m.length; i++) m[i] = im.data[i * 4 + 3] / 255;
     const { a, D, sw } = ink(m, w, h, U, o, r), t1 = noise(w, h, h * .18, r, 4), t2 = noise(w, h, Math.max(3, h * .012), r, 2);
     for (let i = 0; i < a.length; i++) { const k = 1 - o.tone * (t1[i] * .75 + t2[i] * .35) + o.tone * .3; for (let j = 0; j < 3; j++) im.data[i * 4 + j] = Math.min(255, o.rgb[j] * k); im.data[i * 4 + 3] = a[i] * 255; } g2.putImageData(im, 0, 0);
@@ -51,6 +53,6 @@
     let x0 = w, x1 = 0, y0 = h, y1 = 0; const d = g2.getImageData(0, 0, w, h).data; for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) if (d[(y * w + X) * 4 + 3] > 18) { if (X < x0) x0 = X; if (X > x1) x1 = X; if (y < y0) y0 = y; if (y > y1) y1 = y; } const f = canvas(x1 - x0 + 7, y1 - y0 + 7); f.getContext('2d').drawImage(c, 3 - x0, 3 - y0); return f;
   };
   const run = async (root = document) => { for (const e of root.querySelectorAll('[data-brush]')) { const d = e.dataset, c = await write(d.brush, Object.assign({ role: d.role || 'card' }, d.seed && { seed: +d.seed }, d.set && { set: d.set })); e.width = c.width; e.height = c.height; e.src = c.toDataURL('image/webp', .9); if (!e.alt) e.alt = d.brush; delete d.brush; await new Promise(ok => setTimeout(ok)); } dispatchEvent(new Event('resize')); };
-  const Brush = window.Brush = { font: 'kit/fonts/zhi-mang-xing.woff2', write, run };
+  const Brush = window.Brush = { font: 'kit/fonts/zhi-mang-xing.woff2', fontEn: 'kit/fonts/protest-revolution.woff2', write, run };
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', () => run()) : setTimeout(run);
 })();

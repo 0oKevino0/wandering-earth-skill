@@ -1,0 +1,5 @@
+# 只管排版，不是一个要安装的包
+[tool.black]
+line-length = 120
+skip-string-normalization = true
+target-version = ["py310"]

@@ -1,0 +1,37 @@
+name: Scripts run
+
+# 每次改动，在三种系统上把 skill 里的脚本真跑一遍
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy opencv-python-headless pillow fonttools brotli playwright "manifold3d>=4"
+      - run: python -m playwright install chromium
+      - run: python tests/smoke.py --only page print --keep smoke
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-${{ matrix.os }}
+          path: |
+            smoke/**/shots/wide.jpg
+            smoke/**/shots/phone.jpg
+            smoke/**/board.png
+          if-no-files-found: ignore

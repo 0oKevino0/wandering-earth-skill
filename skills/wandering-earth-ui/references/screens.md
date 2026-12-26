@@ -1,6 +1,6 @@
 # 屏幕怎么画
 
-一块屏就是一张 1920 × 1080 的图纸，用 `assets/kit/screens.js` 里的函数拼 SVG 字符串。先看 `references/boards-1.jpg`、`boards-2.jpg` 的样子，再读两个例子：`assets/single/boards.js` 一块屏从头到尾；`assets/tunnel/boards.js` 两块屏、两种部门色、一个会变坏的状态，全部用零件拼成。
+一块屏就是一张 1920 × 1080 的图纸，用 `assets/kit/screens.js` 里的函数拼 SVG 字符串。先看 `references/boards-1.jpg`、`boards-2.jpg` 的样子，再读例子：`assets/single/boards.js` 一块屏从头到尾；`assets/tunnel/boards.js` 两块屏、两种部门色、一个会变坏的状态；`assets/club/boards.js`（英文注释）三块屏三种布局，机器立在一把真尺子旁边，修好以后会升起来。
 
 ## 目录
 
@@ -145,7 +145,7 @@ const board = s => {
 
 ## 7. 状态：一变全变
 
-至少准备两种状态，切换时下面这些一起变：大字条的字和颜色、机器的颜色（`wire.o` 里的 `color2` 和 `split` 能让上半截变色）、设备卡红几张、表里哪几行、读数。只改一个字，看起来就是贴上去的。
+至少准备两种状态，切换时下面这些一起变：大字条的字和颜色、机器的颜色（`wire.o` 里的 `color2` 和 `split` 能让上半截变色）或者姿势（`wire.model` 换成另一个模型）、设备卡红几张、表里哪几行、读数。只改一个字，看起来就是贴上去的。
 
 ```js
 const lifting = s => { const down = s.stop ? [0,1,2,3,4,5] : [4]; … s.stop ? Banner(700, 470, 700, 116, 'WIND LIMIT', p.bad) : Banner(860, 474, 480, 96, 'LIFTING', p.ok) … };

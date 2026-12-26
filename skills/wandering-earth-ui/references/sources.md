@@ -10,6 +10,7 @@
 | 月面（`moon-thrusters`、`moon`） | 环形山和明暗全部由 `moon_tex.py` 生成，没有用现成的月面图 | 同第一行 |
 | 海岸线（`map.js`） | Natural Earth | 公有领域 |
 | 志莽行书 Zhi Mang Xing | ZhiMangXing Project Authors，Google Fonts | SIL OFL 1.1，授权文本在 `scripts/fonts/` |
+| Protest Revolution（英文毛笔大字） | The Protest Project Authors，Google Fonts | SIL OFL 1.1，授权文本在 `scripts/fonts/` |
 | Rajdhani | Indian Type Foundry | SIL OFL 1.1，授权文本在 `assets/kit/fonts/` |
 | D-DIN | Datto，照德国工业标准 DIN 1451 做的 | SIL OFL 1.1，同上 |
 | 思源黑体 / Noto Sans SC Medium（4135 字的子集） | Adobe、Google | SIL OFL 1.1，同上 |

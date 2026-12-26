@@ -7,6 +7,7 @@
   python slice_print.py lamp --only 台地 号牌
 切出来的 .gcode 和 .ini 留在 lamp/gcode/。这一步没有警告不等于一定打得好，只说明切片软件挑不出毛病。换了自己的机器，用自己的切片软件再切一遍，不要直接用这里的 gcode。"""
 import argparse,glob,json,os,re,shutil,subprocess,sys
+for _s in(sys.stdout,sys.stderr): getattr(_s,'reconfigure',lambda **k:0)(encoding='utf-8',errors='replace')     # Windows 默认不是 UTF-8，不改这里一输出中文就报错
 SHORT={'ender3':('Creality','Creality Ender-3 (0.4 mm nozzle)','0.20 mm NORMAL (0.4 mm nozzle) @CREALITY','Generic {} @CREALITY'),
  'mk4':('PrusaResearch','Original Prusa MK4 Input Shaper 0.4 nozzle','0.20mm SPEED @MK4IS 0.4','Generic {} @PGIS'),
  'mk3s':('PrusaResearch','Original Prusa i3 MK3S & MK3S+','0.20mm QUALITY @MK3','Generic {}'),
@@ -43,15 +44,15 @@ if __name__=='__main__':
     S=load(f'{D}/{ven}.ini'); J=[]
     for w in a.what:
         if os.path.isdir(w):
-            for p in json.load(open(w+'/model.json'))['parts']:
+            for p in json.load(open(w+'/model.json',encoding='utf-8'))['parts']:
                 if p['printed'] and (not a.only or p['name'] in a.only): J.append((f"{w}/print/{p['name']}.stl",p['name'],p['stuff'],p['infill'],len(p['at']),p.get('brim',0),w+'/gcode'))
         else: J.append((w,os.path.splitext(os.path.basename(w))[0],a.stuff,a.infill,1,0,os.path.join(os.path.dirname(w) or '.','gcode')))
     T=0;G={};W=0; X=program(); print(pr)
     for f,n,stuff,inf,cnt,brim,out in J:
         os.makedirs(out,exist_ok=True); o={}; [o.update(flat(S,k,v)) for k,v in(('printer',pr),('print',pt),('filament',fl.format(stuff)))]; [o.pop(k,None) for k in DROP]
         o.update(binary_gcode='0',fill_density=f'{inf}%',perimeters=str(a.walls),support_material='0',brim_width=str(brim)); o.update({'fill_pattern':'rectilinear'} if inf==100 else {})
-        c,g=f'{out}/{n}.ini',f'{out}/{n}.gcode'; tmp=out+'/part.stl'; shutil.copy(f,tmp); o['output_filename_format']='part.gcode'; open(c,'w').write('\n'.join(f'{k} = {v}' for k,v in o.items())); os.path.exists(g) and os.remove(g)
-        r=subprocess.run([X,'--export-gcode','--load',c,'--output',out+'/part.gcode',tmp],capture_output=True,text=True); os.remove(tmp); os.path.exists(out+'/part.gcode') and os.replace(out+'/part.gcode',g); t=open(g,encoding='latin1').read() if os.path.exists(g) else ''
+        c,g=f'{out}/{n}.ini',f'{out}/{n}.gcode'; tmp=out+'/part.stl'; shutil.copy(f,tmp); o['output_filename_format']='part.gcode'; open(c,'w',encoding='utf-8').write('\n'.join(f'{k} = {v}' for k,v in o.items())); os.path.exists(g) and os.remove(g)
+        r=subprocess.run([X,'--export-gcode','--load',c,'--output',out+'/part.gcode',tmp],capture_output=True,encoding='utf-8',errors='replace'); os.remove(tmp); os.path.exists(out+'/part.gcode') and os.replace(out+'/part.gcode',g); t=open(g,encoding='latin1').read() if os.path.exists(g) else ''
         if not t: W+=1; print(f'  {n}  没切出来：',(r.stdout+r.stderr).strip()[-300:]); continue
         m=re.search(r'estimated printing time \(normal mode\) = (.+)',t); q=re.search(r'filament used \[g\] = ([\d.]+)',t); gr=float(q[1]) if q else 0; gr=gr or float((re.search(r'filament used \[cm3\] = ([\d.]+)',t) or [0,0])[1])*{'PLA':1.24,'PETG':1.27}.get(stuff,1.2); s=secs(m[1]); T+=s*cnt; G[stuff]=G.get(stuff,0)+gr*cnt
         msg=[l.strip() for l in (r.stdout+r.stderr).splitlines() if re.search('error|empty|float|thin|collaps|adhes|bridg|extrusions|overhang|unsupported',l,re.I) and not re.match(r'\d+ =>',l) and 'Detected' not in l]; W+=bool(msg); print(f'  {n} × {cnt}  {m[1]}  {gr:.0f} g  {stuff} {inf}%'+('  警告：'+'；'.join(msg)[:300] if msg else ''))

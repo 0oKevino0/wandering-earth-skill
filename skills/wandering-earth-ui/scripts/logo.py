@@ -9,6 +9,7 @@
 规矩：字高 70，笔画 14，一样粗；外轮廓只切右上和左下两个角，各切 6，45°；内角是直的；笔画相接的地方断开，留镂空模板的桥。
 红只有一处，长在字里：第一个 A 的横杠；没有 A 就放在第一个 O 或 0 的中心；都没有就在右上角点一个方块。"""
 import argparse,sys
+for _s in(sys.stdout,sys.stderr): getattr(_s,'reconfigure',lambda **k:0)(encoding='utf-8',errors='replace')     # Windows 默认不是 UTF-8，不改这里一输出中文就报错
 H,T,C,G=70,14,6,4; RED='#e8431a'
 def R(x0,y0,x1,y1): return [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
 def stem(x=0): return [(x,0),(x+T,0),(x+T,H),(x+C,H),(x,H-C)]                       # 左竖，切左下

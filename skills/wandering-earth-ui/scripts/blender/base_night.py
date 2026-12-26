@@ -1,4 +1,5 @@
-"""夜里的冰原：点着的发动机、运输车队、走路的人。python base_night.py <宽> <采样>"""
+"""夜里的冰原：点着的发动机、运输车队、走路的人。python base_night.py <宽> <采样>
+环境变量 WE_HERO=机器.py:函数 把发动机换成自己搭的机器，WE_HERO_HIGH 多高，WE_HERO_TURN 转几度"""
 import sys,json; from lib import *
 NAME=os.environ.get('WE_TRUCK','移山工坊|YISHAN WORKS').split('|')
 W=int(sys.argv[1]);H=round(W/2.2);SPP=int(sys.argv[2])
@@ -27,42 +28,49 @@ grid(rx,ry2,(fbm(rx/1.2,ry2/6,4,9)-.47)*.035+.045+ -.04*np.exp(-((np.abs(RX[None
 steel=mat('steel',(.10,.115,.13),.55,.5,.4,.02,.45,dist=6,streak=True); dark=mat('dark',(.045,.05,.055),.6,.4,.3,.03,.4,dist=4)
 rime=mat('rime',(.42,.48,.55),.8,0,.4,.02,.25,dist=5); hot=mat('hot',(.1,.2,.4),.5,0,emit=(.20,.52,1.0),es=16); warm=mat('warm',(1,.6,.3),.5,emit=(1,.55,.22),es=22); cool=mat('cool',(1,1,1),.5,emit=(.65,.85,1),es=12); redl=mat('redl',(1,0,0),.5,emit=(1,.06,.02),es=60)
 ex,ey=E0; base=-60
-tiers=[(2350,0),(2300,210),(1980,260),(1930,430),(1560,480),(1500,690),(1120,760),(1060,980),(700,1050),(640,1330),(560,1360),(560,1700),(640,1760),(640,1830),(470,1840)]
-revolve(tiers,48,steel,'body',loc=(ex,ey,base))
-revolve([(470,1840),(330,1500),(300,1300)],48,hot,'throat',loc=(ex,ey,base))
-pier=[(1980,0),(1980,560),(1420,820),(1010,1300),(760,2020),(690,2230),(560,2230),(600,1900),(650,1400),(900,800),(1000,0)]
 G=Boxes();D=Boxes();Lw=Boxes();Lc=Boxes();Lr=Boxes();Rm=Boxes()
-for i in range(16):
-    a=2*math.pi*(i+.5)/16; o=prism(pier,95,steel,'y','pier',loc=(ex,ey,base),rot=(0,0,a))
-    o2=prism([(r+14,z+6) if k<6 else (r,z) for k,(r,z) in enumerate(pier)],38,dark,'y','spine',loc=(ex,ey,base),rot=(0,0,a))
-    cs,sn=math.cos(a),math.sin(a)
-    if sn>.3: continue
-    for k in range(420):
-        t=R.random(); z=t*2200
-        rs=np.interp(z,[0,560,820,1300,2020,2230],[1980,1980,1420,1010,760,690]); off=R.choice((-1,1))*50; r=rs-R.uniform(8,150)
-        c=(ex+r*cs-off*sn,ey+r*sn+off*cs,base+z); G.add(c,(R.uniform(10,60),R.uniform(6,22),R.uniform(8,50)),a)
-        if R.random()<.10: (Lw if R.random()<.7 else Lc).add((c[0],c[1]-14,c[2]),(R.uniform(2,6),5,2.6),a)
-    for k in range(46):
-        z=60+k*46; rs=np.interp(z,[0,560,820,1300,2020,2230],[1980,1980,1420,1010,760,690])+20
-        if k%2==0: Lc.add((ex+rs*cs,ey+rs*sn,base+z),(3,3,2.2),a)
-    for k in range(22):   # cross ribs on the piers
-        z=80+k*98; rs=np.interp(z,[0,560,820,1300,2020,2230],[1980,1980,1420,1010,760,690])
-        G.add((ex+(rs-40)*cs,ey+(rs-40)*sn,base+z),(130,122,20),a)
-    Lr.add((ex+700*cs,ey+700*sn,base+2250),(14,14,14))
-for r,z0,n in((2325,30,1500),(1955,280,1200),(1530,500,900),(1090,780,650),(670,1070,420)):
-    for k in range(n):
-        a=R.uniform(math.pi,2*math.pi); z=z0+R.random()*190; h=R.uniform(10,90); w=R.uniform(12,80)
-        c=(ex+(r+4)*math.cos(a),ey+(r+4)*math.sin(a),base+z); (G if R.random()<.7 else D).add(c,(R.uniform(12,46),w,h),a)
-        if R.random()<.13:
-            q=(ex+(r+30)*math.cos(a),ey+(r+30)*math.sin(a),base+z0+round((z-z0)/38)*38); (Lw if R.random()<.8 else Lc).add(q,(4,R.uniform(2,9),2.4),a)
-    for k in range(int(r/7)):   # walkway lamps, one level per terrace
-        a=math.pi*(1+k/(r/7)); Lw.add((ex+(r+34)*math.cos(a),ey+(r+34)*math.sin(a),base+z0+12),(3,4,2.6),a); 
-        if k%3==0: Lc.add((ex+(r+34)*math.cos(a),ey+(r+34)*math.sin(a),base+z0+108),(3,7,2),a)
-    for k in range(int(n/3)):   # snow lying on the ledges
-        a=math.pi+math.pi*k/(n/3); Rm.add((ex+(r-20)*math.cos(a),ey+(r-20)*math.sin(a),base+z0+(182 if r>1200 else 205)+R.uniform(-4,8)),(70,math.pi*r/(n/3)*1.1,R.uniform(10,26)),a)
-for z in(1400,1500,1600,1680):
-    for k in range(60):
-        a=math.pi+math.pi*k/60; G.add((ex+566*math.cos(a),ey+566*math.sin(a),base+z),(26,22,60),a)
+HERO=os.environ.get('WE_HERO')
+if HERO:                 # 自己的机器当主角：没有喷流，靠脚下一圈泛光灯和身上的窗照亮
+    high,turn=float(os.environ.get('WE_HERO_HIGH') or 2750),float(os.environ.get('WE_HERO_TURN') or 205); paint_={n:mat('h-'+n,c,.55,.35,.4,.02,.45,dist=6,streak=True) for n,c in dict(steel=(.13,.145,.16),dark=(.05,.055,.06),white=(.34,.37,.40),orange=(.42,.12,.03),rust=(.22,.08,.04),concrete=(.16,.17,.18)).items()}
+    foot=hero(HERO,(ex,ey,base+70),high,turn,paint_,lamps=(Lw,Lc,Lr)); revolve([(foot*1.2,-20),(foot*1.16,30),(foot*1.04,34),(foot*1.02,70),(0,70)],64,steel,'pad',loc=(ex,ey,base))
+    for k in range(int(foot/5)): a=math.pi*(1+k/int(foot/5)); Lw.add((ex+foot*1.17*math.cos(a),ey+foot*1.17*math.sin(a),base+40),(3,4,2.6),a)
+    for a,c,e in((3.5,(1,.72,.44),1.0),(4.2,(.62,.80,1),.8),(5.1,(.62,.80,1),1.1),(5.9,(1,.72,.44),1.2)): light('SPOT',(ex+foot*1.5*math.cos(a),ey+foot*1.5*math.sin(a),base+60),c,e*high**2*26,(ex,ey,base+high*.55),20,1.15,.8)
+else:
+    tiers=[(2350,0),(2300,210),(1980,260),(1930,430),(1560,480),(1500,690),(1120,760),(1060,980),(700,1050),(640,1330),(560,1360),(560,1700),(640,1760),(640,1830),(470,1840)]
+    revolve(tiers,48,steel,'body',loc=(ex,ey,base))
+    revolve([(470,1840),(330,1500),(300,1300)],48,hot,'throat',loc=(ex,ey,base))
+    pier=[(1980,0),(1980,560),(1420,820),(1010,1300),(760,2020),(690,2230),(560,2230),(600,1900),(650,1400),(900,800),(1000,0)]
+    for i in range(16):
+        a=2*math.pi*(i+.5)/16; o=prism(pier,95,steel,'y','pier',loc=(ex,ey,base),rot=(0,0,a))
+        o2=prism([(r+14,z+6) if k<6 else (r,z) for k,(r,z) in enumerate(pier)],38,dark,'y','spine',loc=(ex,ey,base),rot=(0,0,a))
+        cs,sn=math.cos(a),math.sin(a)
+        if sn>.3: continue
+        for k in range(420):
+            t=R.random(); z=t*2200
+            rs=np.interp(z,[0,560,820,1300,2020,2230],[1980,1980,1420,1010,760,690]); off=R.choice((-1,1))*50; r=rs-R.uniform(8,150)
+            c=(ex+r*cs-off*sn,ey+r*sn+off*cs,base+z); G.add(c,(R.uniform(10,60),R.uniform(6,22),R.uniform(8,50)),a)
+            if R.random()<.10: (Lw if R.random()<.7 else Lc).add((c[0],c[1]-14,c[2]),(R.uniform(2,6),5,2.6),a)
+        for k in range(46):
+            z=60+k*46; rs=np.interp(z,[0,560,820,1300,2020,2230],[1980,1980,1420,1010,760,690])+20
+            if k%2==0: Lc.add((ex+rs*cs,ey+rs*sn,base+z),(3,3,2.2),a)
+        for k in range(22):   # cross ribs on the piers
+            z=80+k*98; rs=np.interp(z,[0,560,820,1300,2020,2230],[1980,1980,1420,1010,760,690])
+            G.add((ex+(rs-40)*cs,ey+(rs-40)*sn,base+z),(130,122,20),a)
+        Lr.add((ex+700*cs,ey+700*sn,base+2250),(14,14,14))
+    for r,z0,n in((2325,30,1500),(1955,280,1200),(1530,500,900),(1090,780,650),(670,1070,420)):
+        for k in range(n):
+            a=R.uniform(math.pi,2*math.pi); z=z0+R.random()*190; h=R.uniform(10,90); w=R.uniform(12,80)
+            c=(ex+(r+4)*math.cos(a),ey+(r+4)*math.sin(a),base+z); (G if R.random()<.7 else D).add(c,(R.uniform(12,46),w,h),a)
+            if R.random()<.13:
+                q=(ex+(r+30)*math.cos(a),ey+(r+30)*math.sin(a),base+z0+round((z-z0)/38)*38); (Lw if R.random()<.8 else Lc).add(q,(4,R.uniform(2,9),2.4),a)
+        for k in range(int(r/7)):   # walkway lamps, one level per terrace
+            a=math.pi*(1+k/(r/7)); Lw.add((ex+(r+34)*math.cos(a),ey+(r+34)*math.sin(a),base+z0+12),(3,4,2.6),a); 
+            if k%3==0: Lc.add((ex+(r+34)*math.cos(a),ey+(r+34)*math.sin(a),base+z0+108),(3,7,2),a)
+        for k in range(int(n/3)):   # snow lying on the ledges
+            a=math.pi+math.pi*k/(n/3); Rm.add((ex+(r-20)*math.cos(a),ey+(r-20)*math.sin(a),base+z0+(182 if r>1200 else 205)+R.uniform(-4,8)),(70,math.pi*r/(n/3)*1.1,R.uniform(10,26)),a)
+    for z in(1400,1500,1600,1680):
+        for k in range(60):
+            a=math.pi+math.pi*k/60; G.add((ex+566*math.cos(a),ey+566*math.sin(a),base+z),(26,22,60),a)
 G.make('greeb',steel); D.make('greebd',dark); Rm.make('rime',rime)
 # ---------- mid ground: a buried city block, pylons, gantries along the road
 bl=mat('bld',(.10,.115,.13),.75,.1,.6,.045,.95,dist=2.5,streak=True); B=Boxes(); Bs=Boxes(); ICE=[]
@@ -113,7 +121,7 @@ def truck(y,dx,rz=0,cargo=True,away=True):
         if y<60:
             def txt(t,font,size,loc,mt):
                 cu=bpy.data.curves.new('t','FONT'); cu.body=t; cu.font=bpy.data.fonts.load(ttf(font),check_existing=True); cu.size=size; cu.align_x='CENTER'; cu.extrude=.004; cu.materials.append(mt); q=bpy.data.objects.new('t',cu); s.collection.objects.link(q); q.location=loc; q.rotation_euler=(math.pi/2,0,0); put(q)
-            txt('07','din-700',.80,(-.95,-5.925,2.95),wht); txt(NAME[0],'zhi-mang-xing',.66,(.95,-5.925,3.42),wht); txt(NAME[1],'raj-700',.145,(.95,-5.925,3.16),wht); txt('NON-LOAD','raj-700',.15,(.95,-5.925,2.25),wht)
+            txt('07','din-700',.80,(-.95,-5.925,2.95),wht); txt(NAME[0],'protest-revolution' if NAME[0].isascii() else 'zhi-mang-xing',min(.46,2.5/len(NAME[0])) if NAME[0].isascii() else .66,(.95,-5.925,3.42),wht); txt(NAME[1],'raj-700',.145,(.95,-5.925,3.16),wht); txt('NON-LOAD','raj-700',.15,(.95,-5.925,2.25),wht)
             hz=Boxes()
             for k in range(10): hz.add((-1.35+k*.3,-6.035,1.02),(.13,.02,.10),0)
             put(hz.make('hz',mat('yel',(.75,.42,.05),.5,0,.3,3,.3,dist=.01)))
@@ -175,10 +183,10 @@ person(-5.3,20.5,.0,None,.34,kind='suitO'); person(-4.0,22.6,-.12,None,.38,kind=
 light('SPOT',(-5.0,20.95,1.45),(1,.88,.7),500,(-4.6,34,0),.04,.9,.5); light('SPOT',(-3.7,23.05,1.45),(1,.88,.7),500,(-3.0,38,0),.04,.9,.5); person(float(road(np.array(47.)))-7.2,47,.1,None,.30,kind='suitO'); person(float(road(np.array(50.)))-6.4,50,.1,None,.26,kind='suitG')
 bpy.context.view_layer.update()
 # ---------- light from the plume
-pl=mat('pl',(0,0,0),1,emit=(.33,.66,1),es=9); o=revolve([(150,1750),(170,3000),(260,9000)],24,pl,'plume',loc=(ex,ey,base)); o.visible_camera=False
-light('SUN',(0,0,100),(.42,.68,1.0),1.15,(0-ex*.02-0,-ey*.02,100-46),.06)
+if not HERO: pl=mat('pl',(0,0,0),1,emit=(.33,.66,1),es=9); o=revolve([(150,1750),(170,3000),(260,9000)],24,pl,'plume',loc=(ex,ey,base)); o.visible_camera=False
+light('SUN',(0,0,100),(.42,.68,1.0),.62 if HERO else 1.15,(0-ex*.02-0,-ey*.02,100-46),.06)
 light('SUN',(0,0,100),(.45,.66,1),.26,(75,42,100-38),.02)
 light('AREA',(-30,-10,40),(.35,.5,.75),1500,(0,25,0),30)
 camera((-1.9,-1.2,1.62),(-2.2,60,10.6),29)
-meta=dict(plume0=project((ex,ey,base+1840)),plume1=project((ex,ey,base+9000)),hor=project((0,16000,0)),w=project((ex+300,ey,base+1840)),dist=ey)
-json.dump(meta,open(OUT+'/night.json','w')); render()
+meta=dict(plume0=project((ex,ey,base+1840)),plume1=project((ex,ey,base+9000)),hor=project((0,16000,0)),w=project((ex+300,ey,base+1840)),dist=ey,hero=bool(HERO))
+json.dump(meta,open(OUT+'/night.json','w',encoding='utf-8')); render()

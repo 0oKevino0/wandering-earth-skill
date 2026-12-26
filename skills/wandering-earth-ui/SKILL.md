@@ -1,6 +1,6 @@
 ---
 name: wandering-earth-ui
-description: 做出《流浪地球2》（The Wandering Earth 2）那种样子：网页、屏幕界面、字卡、海报、软件，还有能三维打印的模型、台灯、设备外壳。带零件库、实景图、建模和检查脚本。说到流浪地球风格、行星发动机、指挥大厅大屏、倒计时字卡、中国重工业科幻，或者想让页面、3D 打印件、实物更像流浪地球时用。
+description: 做出《流浪地球2》（The Wandering Earth 2）那种样子：网页、屏幕界面、字卡、海报、软件，还有能三维打印的模型、台灯、设备外壳。带零件库、实景图、建模和检查脚本。说到流浪地球风格、行星发动机、指挥大厅大屏、倒计时字卡、中国重工业科幻，或者想让页面、3D 打印件、实物更像流浪地球时用。Also use for requests in English - Wandering Earth style websites and landing pages, sci-fi control-room screens and dashboards, brush-lettered title cards, Chinese heavy-industry sci-fi, 3D-printed models in that look.
 license: 代码和文字 MIT；图片和模型 CC BY-NC 4.0；字体见各自的 OFL 文件。全文在 LICENSE.txt
 ---
 
@@ -13,16 +13,28 @@ license: 代码和文字 MIT；图片和模型 CC BY-NC 4.0；字体见各自的
 先打开这几张图，记住这个样子，后面每一步都拿它对照：
 
 - `references/look.jpg`：成品页面，宽屏；`references/phone.jpg`：手机
+- `references/club.jpg`：英文页，片子后面带正文。注意同一台机器在屏幕里、工地上、窗外和夜里各出现一次
 - `references/boards-1.jpg`、`references/boards-2.jpg`：成品屏幕，十块，五套部门色
 - `references/print-lamp.jpg`、`references/print-caddy.jpg`：实物的两类样子，一座发动机，一只工具舱（渲染图）
 
 画面让人认出来的是四根柱子，缺一根就会掉回“普通科幻界面”：**世界**（屏幕长在真实的房间里）、**字**（画面大字全是毛笔）、**屏**（每个部门一套颜色，满幅亮线，一条大状态）、**镜头**（宽银幕，切黑，从房间推进屏幕）。为什么是这四样，读 `references/look.md`，十分钟，值得。
 
+## 用哪种文字
+
+这些说明是中文写的，和成品用什么文字没有关系。
+
+- **跟人说话**，用对方写来的语言，进度、问题、交付说明都是。
+- **页面上的字**，跟着看页面的人走。对方用英文提需求，页面就全是英文，`<html lang="en">`，标题、按钮、图片说明一个不漏。不要自作主张放中文：对方读不了，也没法替你检查。
+- **英文大字照样是毛笔**，`brush.py "BUILD IT"` 会自动换成合适的字体。用大写，一行一到三个词；词长就拆成两张图，上下摞。
+- 对方想要中文字的味道，就放一两个字当图，旁边用英文写明意思，并告诉对方那是什么字。
+- 屏幕里本来就是英文，不用动。双语大字条的中文那一行，换成英文短句。
+
 ## 先看要做的是哪一种
 
 | 要做什么 | 从哪开始 | 主要读 |
 |---|---|---|
-| 首页、宣传页、作品页、活动页 | `new_page.py --from film` | `page.md` |
+| 招新、活动、产品、作品：片子后面还有要读、要点的正文 | `new_page.py --from club`（英文例子） | `page.md` |
+| 纯看的首页、片头、展示页 | `new_page.py --from film` | `page.md` |
 | 一个地方加一两块屏，或者第一次试 | `new_page.py --from single` 或 `--from tunnel` | `page.md`、`screens.md` |
 | 真正给人用的软件、看板、小工具 | `new_page.py --from tool` | `tools.md` |
 | 把已有的页面改过来 | 先把大字换成毛笔，再加一场实景，再换屏幕，一步一看 | `mistakes.md`、`page.md` |
@@ -66,13 +78,20 @@ python scripts/brush.py 北港码头 -o mysite/ink/port.webp --role card
 python scripts/brush.py 构件吊装调度室 -o mysite/ink/room.webp --role line
 ```
 
-**4. 搭主角机器。** 题目换了机器就要换，不要用现成的发动机充数。写一个三十行的函数，`wire_model.py` 变成屏幕里会转的线框和设备卡里的白图、红图。读 `machines.md`。
+**4. 搭主角机器。** 题目换了机器就要换，不要用现成的发动机充数。写一个几十行的函数，`wire_model.py` 变成屏幕里会转的线框和设备卡里的白图、红图。同一个函数，第 6 步还能放大成远处的巨物。读 `machines.md`。
 
 **5. 画屏幕。** 在 `mysite/boards.js` 里写。先选一套部门色 `WE.dept.xxx`，再从六种布局里挑一种，用零件拼。读 `screens.md`，它有零件表和每种布局的坐标。
 
-**6. 定场景。** 现成的房间：`tower` 白天的控制塔台，`hall` 地下指挥大厅。现成的大景：白天基地、夜里点火、月球、地球。要换衣服上的字、侧屏和窗外，用 `scripts/blender/render.py` 重渲。读 `scenes.md`。
+**6. 定场景。** 现成的房间：`tower` 白天的控制塔台，`hall` 地下指挥大厅。现成的大景：白天基地、夜里点火、月球、地球。能装 Blender 就把画面换成自己的，这一步最能让它不像别人的：
 
-**7. 接起来。** 改 `mysite/index.html`：场景的次序、字卡、每场停多久。明暗要交替。时间表读 `motion.md`。
+```bash
+python scripts/blender/render.py day   --hero mysite/crane.py:crane -o mysite/plates                 # 你的机器有山那么高，立在工地上
+python scripts/blender/render.py tower --hero mysite/crane.py:crane --screens screens --uniform "NORTH PORT|LIFT CREW" -o mysite/plates
+```
+
+一只四十厘米的学校机器人这样放大以后，照样撑得起一部片子，`assets/club/` 就是。读 `scenes.md`。
+
+**7. 接起来。** 改 `mysite/index.html`：场景的次序、字卡、每场停多久。明暗要交替。时间表读 `motion.md`。有要读、要点的内容，写成 `<section class="after">` 接在片子后面，不要塞进画面里，写法在 `page.md`。
 
 **8. 看图，改。** 这一步不能省，做三轮以上：
 
@@ -81,7 +100,7 @@ python scripts/shoot.py page mysite -o out                       # 宽屏和手�
 python scripts/shoot.py board mysite lifting -o out/lifting.png  # 单独看一块屏，原大
 ```
 
-装不了 Playwright 就用你自己的截图工具，宽屏和手机各看一遍。把图和那四张样图并排看，按 `references/mistakes.md` 找症状，一次改一处。每一种状态都要看到。
+装不了 Playwright 就用你自己的截图工具，宽屏和手机各看一遍。把图和那几张样图并排看，按 `references/mistakes.md` 找症状，一次改一处。每一种状态都要看到。
 
 **9. 查，收拾，交。**
 
@@ -137,7 +156,7 @@ python scripts/blender/product.py lamp --view day --draft -o a.jpg # 上漆做�
 - 不做武器和武器道具：枪、弹、炮，它们的零件、外壳、模型和仿制品，多小、多卡通都不做。车、船、飞行器只做工程和民用的。
 - 实物的造型也是自己的：不照着剧照复刻片中某一件，不加联合政府徽章。
 - 不把做出来的东西当商品卖：片方允许二创，没有许可不允许商业化。
-- 页面写上“非官方同人作品，和电影出品方没有关系”。不把页面做成官方活动、售票或登录页的样子。
+- 页面写上“非官方同人作品，和电影出品方没有关系”（英文页写 unofficial fan work, no connection to the film or its makers）。不把页面做成官方活动、售票或登录页的样子。
 - 不把自己定的数值说成片方规范。有依据的说法在 `references/film-facts.md`。
 
 ## 文件在哪
@@ -145,12 +164,12 @@ python scripts/blender/product.py lamp --view day --draft -o a.jpg # 上漆做�
 ```
 references/
   look.md        为什么像：四根柱子、五套颜色、字、密度、镜头
-  lettering.md   毛笔字：怎么写、怎么挑、怎么拼成字卡
+  lettering.md   毛笔字：中文、英文，怎么写、怎么挑、怎么拼成字卡
   screens.md     屏幕：六种布局的坐标、零件表、状态
   machines.md    线框机器：怎么搭、怎么拍
   motion.md      时间表：换场、毛笔、弹窗、屏幕里的节奏
-  scenes.md      场景图：现成的、重渲、自己搭、用照片
-  page.md        接成一页：场景写法、推镜头、手机、交付
+  scenes.md      场景图：现成的、换成自己的机器重渲、自己搭、用照片
+  page.md        接成一页：场景写法、推镜头、片子后面的正文、手机、交付
   tools.md       真正给人用的软件：状态表、组件、底线
   mistakes.md    哪里不像，改哪一处
   physical.md    实物怎么设计：巨构和设备、灰模、表面、磨损、图纸、交文件
@@ -166,6 +185,7 @@ assets/
   single/        例子：一间塔台加一块屏（北港码头）
   tunnel/        例子：一间大厅加两块屏，正常和涌水两种状态（天山隧道）
   film/          例子：七场戏的完整影片
+  club/          例子（英文）：机器人社招新。三场戏加正文，画面和屏幕里是同一台自己搭的机器
   tool/          例子：真正能用的调度台
   print/         例子：lamp.py 发动机台灯，caddy.py 桌面工具舱，README.md 零件表和采购单
   templates/     开工单、状态表、文件核对表、拆画面记录表

@@ -11,9 +11,11 @@ z 朝上，单位随意。先搭大块（底座、主体、伸出去的部分）
 机器的样子要自己设计，不要照着电影里的某一台描。拍图需要 playwright 和 Chrome。"""
 import sys,os,math,struct,random,base64,argparse,importlib.util
 import numpy as np
+for _s in(sys.stdout,sys.stderr): getattr(_s,'reconfigure',lambda **k:0)(encoding='utf-8',errors='replace')     # Windows 默认不是 UTF-8，不改这里一输出中文就报错
 class M:
-    def __init__(s): s.v=[]; s.f=[]; s.e=[]           # 顶点、面、额外的线（两点一条）
-    def poly(s,pts,faces): n=len(s.v); s.v+= [tuple(map(float,p)) for p in pts]; s.f+=[tuple(i+n for i in f) for f in faces]
+    def __init__(s): s.v=[]; s.f=[]; s.e=[]; s.fm=[]; s.now='steel'           # 顶点、面、额外的线（两点一条）、每个面的漆
+    def paint(s,name): s.now=name                   # 往后搭的面是什么漆：steel dark white orange rust concrete。线框里看不出来，放进大景渲染时用
+    def poly(s,pts,faces): n=len(s.v); s.v+= [tuple(map(float,p)) for p in pts]; s.f+=[tuple(i+n for i in f) for f in faces]; s.fm+=[s.now]*len(faces)
     def line(s,a,b): s.e.append((tuple(a),tuple(b)))
     def path(s,p,close=False):
         for a,b in zip(p,p[1:]+([p[0]] if close else [])): s.line(a,b)
@@ -52,7 +54,7 @@ class M:
         q=lambda A:np.clip(np.round((A+off)*scale*32000),-32767,32767).astype('<i2'); return q(V[tri]) if tri else np.zeros((0,3),'<i2'),q(ln)
     def write(s,path,scale=None,off=None,ang=22):
         t,l=s.data(scale,off,ang); name=os.path.splitext(os.path.basename(path))[0]; b=base64.b64encode(struct.pack('<II',len(t),len(l))+t.tobytes()+l.tobytes()).decode(); os.makedirs(os.path.dirname(os.path.abspath(path)),exist_ok=True)
-        open(path,'w').write(f"/* 线框模型 {name}：两个 Uint32（三角点数、线点数），后面是 Int16 的 x,y,z。base64 存放，wire.js 会还原。由 scripts/wire_model.py 生成 */\nwindow.WIRE_DATA = Object.assign(window.WIRE_DATA || {{}}, {{ '{name}':\n  '{b}' }});\n"); print(path,'面',len(t)//3,'线',len(l)//2,'KB',len(b)//1024)
+        open(path,'w',encoding='utf-8').write(f"/* 线框模型 {name}：两个 Uint32（三角点数、线点数），后面是 Int16 的 x,y,z。base64 存放，wire.js 会还原。由 scripts/wire_model.py 生成 */\nwindow.WIRE_DATA = Object.assign(window.WIRE_DATA || {{}}, {{ '{name}':\n  '{b}' }});\n"); print(path,'面',len(t)//3,'线',len(l)//2,'KB',len(b)//1024)
 
 rnd=random.Random(4)
 # ---- engine: sixteen leaning piers round a throat, on terraces, over a buried shaft
@@ -196,8 +198,8 @@ def shoot(a):
     if not len(x): sys.exit('图是空的：调 --fov 或 --shift')
     im=im.crop((max(0,x.min()-2),max(0,y.min()-2),x.max()+3,y.max()+3)); os.makedirs(os.path.dirname(os.path.abspath(a.out)),exist_ok=True); im.save(a.out,quality=82,method=6); print(a.out,im.size)
 def main():
-    A=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); A.add_argument('cmd',choices=('build','shoot')); A.add_argument('what'); A.add_argument('-o','--out',required=True); A.add_argument('--size',default='760x400'); A.add_argument('--view',choices=VIEW,default='side'); A.add_argument('--fov',type=float,default=.34,help='越小越大'); A.add_argument('--shift',type=float,default=0,help='上下移动'); A.add_argument('--cut',type=float,help='只画高于这个高度的部分，-1 到 1'); A.add_argument('--red',action='store_true',help='失效时用的红色'); a=A.parse_args()
+    A=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); A.add_argument('cmd',choices=('build','shoot')); A.add_argument('what'); A.add_argument('-o','--out',required=True); A.add_argument('--size',default='760x400'); A.add_argument('--view',choices=VIEW,default='side'); A.add_argument('--fov',type=float,default=.34,help='越小越大'); A.add_argument('--shift',type=float,default=0,help='上下移动'); A.add_argument('--cut',type=float,help='只画高于这个高度的部分，-1 到 1'); A.add_argument('--red',action='store_true',help='失效时用的红色'); A.add_argument('--scale',type=float,help='build：一个单位缩成多少。同一台机器的两种姿势要能互换，就给一样的 --scale 和 --mid'); A.add_argument('--mid',type=float,default=0,help='build：哪个高度放在正中'); a=A.parse_args()
     if a.cmd=='shoot': return shoot(a)
     if a.what in PRESET: f,sc,of=PRESET[a.what]; return f().write(a.out,sc,of)
-    path,fn=a.what.rsplit(':',1); sp=importlib.util.spec_from_file_location('mine',path); m=importlib.util.module_from_spec(sp); sys.modules.setdefault('wire_model',sys.modules[__name__]); sp.loader.exec_module(m); getattr(m,fn)().write(a.out)
+    path,fn=a.what.rsplit(':',1); sp=importlib.util.spec_from_file_location('mine',path); m=importlib.util.module_from_spec(sp); sys.modules.setdefault('wire_model',sys.modules[__name__]); sp.loader.exec_module(m); getattr(m,fn)().write(a.out,a.scale,a.scale and (0,0,-a.mid))
 if __name__=='__main__': main()

@@ -5,6 +5,7 @@
 | 东西 | 在哪 | 来源 | 许可 |
 |---|---|---|---|
 | 志莽行书 Zhi Mang Xing | `scripts/fonts/` | The ZhiMangXing Project Authors | SIL OFL 1.1 |
+| Protest Revolution（英文毛笔大字） | `scripts/fonts/` | The Protest Project Authors | SIL OFL 1.1 |
 | D-DIN | `assets/kit/fonts/din-*` | Datto Inc.，保留字体名 “D-DIN” | SIL OFL 1.1 |
 | Rajdhani | `assets/kit/fonts/raj-*` | Indian Type Foundry | SIL OFL 1.1 |
 | Noto Sans SC Medium（4135 字的子集） | `assets/kit/fonts/hei-500.woff2` | Adobe、Google，保留字体名 “Source” | SIL OFL 1.1 |

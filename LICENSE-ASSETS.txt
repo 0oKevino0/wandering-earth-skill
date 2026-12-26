@@ -5,12 +5,13 @@ Copyright (c) 2026 wandering-earth-skill contributors
 These files are NOT under the MIT License. They are offered under CC BY-NC 4.0:
 
   prints/                                             STL
-  docs/                                               录屏动图 / screen recording
+  docs/                                               录屏动图和图片 / screen recording and pictures
   skills/wandering-earth-ui/references/*.jpg          对照图 / reference pictures
   skills/wandering-earth-ui/assets/plates/            实景图 / rendered scenes
   skills/wandering-earth-ui/assets/ink/               毛笔字图片 / brush lettering pictures
   skills/wandering-earth-ui/assets/lines/*.webp       线框机器图 / wireframe pictures
-  skills/wandering-earth-ui/assets/{single,tunnel}/{ink,lines}/
+  skills/wandering-earth-ui/assets/{single,tunnel,club}/{ink,lines,plates}/
+  skills/wandering-earth-ui/assets/club/mule.py，以及它生成的模型 / and the models it generates
   skills/wandering-earth-ui/assets/print/lamp.py, caddy.py，以及它们生成的模型 / and the models they generate
 
 署名写：wandering-earth-skill contributors，附仓库链接，改过就写改过。

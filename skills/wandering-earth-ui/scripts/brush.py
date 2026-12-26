@@ -5,33 +5,49 @@
   python brush.py 行星发动机控制塔 -o ink/tower.webp --role line
   python brush.py 移山工坊 -o ink/title.webp --role title
   python brush.py --digits -o ink/red-            # 0 到 9 各两种写法：red-0a.webp、red-0b.webp ……
+  python brush.py "BUILD IT" -o ink/build.webp --role title     # 英文自动换成 Protest Revolution，用大写，一行最多三个词
   python brush.py 点火 -o ink/fire.webp --role hit --set "点:1.1,0,.03,-3 火:1.12,-.02,-.03,3"
 
 role  title 片名（红，大，飞白重）  hit 只有两三个字的重击（红，最狂）  card 地名那一行（米白）  line 地名下面那一行（米白，写得更干净，小了也认得出）
 --set 逐字微调：字:大小,与前一字的间隔,上下移动,旋转角度[,横向拉伸]。单位是一个字高。不写就自动排。
 --seed 换一张脸：排字和飞白都会变。写完一定要看图，挑一张好的。
-需要：pip install numpy opencv-python-headless pillow。字形是志莽行书（SIL OFL），放在 scripts/fonts/；--font 可以换别的行书字体。"""
+需要：pip install numpy opencv-python-headless pillow。中文是志莽行书，英文是 Protest Revolution（都是 SIL OFL），放在 scripts/fonts/；--font 可以换别的毛笔字体。"""
 import argparse,os,sys,json
 import numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont
-HERE=os.path.dirname(os.path.abspath(__file__)); FONT=os.path.join(HERE,'fonts','zhi-mang-xing.woff2'); _f={}
+for _s in(sys.stdout,sys.stderr): getattr(_s,'reconfigure',lambda **k:0)(encoding='utf-8',errors='replace')     # Windows 默认不是 UTF-8，不改这里一输出中文就报错
+HERE=os.path.dirname(os.path.abspath(__file__)); FONT=os.path.join(HERE,'fonts','zhi-mang-xing.woff2'); FONT_EN=os.path.join(HERE,'fonts','protest-revolution.woff2'); _f={}
 RED,CREAM=(206,44,28),(240,236,226)
 ROLE={'title':dict(H=1100,dry=.40,unit=1100,splat=1.0,fray=1.0,out=760,rgb=RED,var=.30),'hit':dict(H=1100,dry=.46,unit=1000,splat=1.5,fray=1.0,out=820,rgb=RED,var=.30),
       'card':dict(H=620,dry=.28,unit=700,splat=.5,fray=.55,out=300,rgb=CREAM,var=.10),'line':dict(H=540,dry=.28,unit=640,splat=.4,fray=.50,out=250,rgb=CREAM,var=.10)}
-def font(size): return _f.setdefault(int(size),ImageFont.truetype(FONT,int(size)))
+LATIN=lambda c: ord(c)<0x250
+def font(size,ch='字'):
+    k=(FONT_EN if LATIN(ch) else FONT,int(size))
+    if k not in _f: _f[k]=ImageFont.truetype(*k)
+    return _f[k]
 def has(ch):
-    a=[np.array(_draw(c,120)) for c in(ch,'\uFFFF')]; return not(a[0].shape==a[1].shape and (a[0]==a[1]).all()) and a[0].max()>0
-def _draw(ch,size): S=int(size*2.2); im=Image.new('L',(S,S),0); ImageDraw.Draw(im).text((S/2,S/2),ch,fill=255,font=font(size),anchor='mm'); return im
+    a=[np.array(_draw(c,120,ch)) for c in(ch,'\uFFFF')]; return not(a[0].shape==a[1].shape and (a[0]==a[1]).all()) and a[0].max()>0
+def _draw(ch,size,like=None): S=int(size*2.2); im=Image.new('L',(S,S),0); ImageDraw.Draw(im).text((S/2,S/2),ch,fill=255,font=font(size,like or ch),anchor='mm'); return im
 def glyph(ch,size,rot=0,sx=1.0):
     a=np.array(_draw(ch,size)); S=a.shape[0]; M=np.vstack([cv2.getRotationMatrix2D((S/2,S/2),rot,1.0),[0,0,1]])@np.array([[sx,0,S/2*(1-sx)],[0,1,0],[0,0,1]],float); a=cv2.warpAffine(a,M[:2],(S,S),flags=cv2.INTER_CUBIC); y,x=np.where(a>40); return a[y.min():y.max()+1,x.min():x.max()+1]
+def capmid(size): b=font(size,'H').getbbox('H',anchor='ls'); return -(b[1]+b[3])/2              # 大写字母的半高
+def latin(ch,size,rot=0,sx=1.0):
+    """英文字母和标点按基线放，不按墨迹居中：不然句点会飘到半空。返回 (字, 墨迹中心离中线多远)"""
+    S=int(size*2.4); im=Image.new('L',(S,S),0); ImageDraw.Draw(im).text((S/2,S/2+capmid(size)),ch,fill=255,font=font(size,'H'),anchor='ms'); a=np.array(im)
+    M=np.vstack([cv2.getRotationMatrix2D((S/2,S/2),rot,1.0),[0,0,1]])@np.array([[sx,0,S/2*(1-sx)],[0,1,0],[0,0,1]],float); a=cv2.warpAffine(a,M[:2],(S,S),flags=cv2.INTER_CUBIC); y,x=np.where(a>40); y0,y1=y.min(),y.max()+1
+    return a[y0:y1,x.min():x.max()+1],((y0+y1)/2-S/2)/size
 def auto(text,seed):
     """自动排：首尾略大，笔画少的字压扁一点放低，每个字转一点、上下错一点"""
     r=np.random.RandomState(seed*7+3); out=[]; n=len(text)
     for i,ch in enumerate(text):
+        if ch==' ': continue
+        sp=.30 if i and text[i-1]==' ' else 0  # 空格变成和前一个字的间隔
+        if LATIN(ch):                          # 字母挨得比汉字松一点，歪得少一点
+            out.append((ch,round(1.0+r.uniform(-.05,.05)+(.07 if i in(0,n-1) else 0),2),0 if i==0 else round(sp+r.uniform(.015,.045),3),round(r.uniform(-.03,.03),3),round(r.uniform(-1.8,1.8),1),1.0)); continue
         g=glyph(ch,200); h=g.shape[0]/200; ink=(g>127).mean()*g.size/40000; sz=1.0+r.uniform(-.05,.05)+(.05 if i in(0,n-1) else 0); dy=r.uniform(-.025,.03); sx=1.0
         if h<.55: dy+=.05; sx=1.08             # 山 工 四 一 这类矮字：放低、拉宽
         if ink<.13: sz*=.95
-        out.append((ch,round(sz,2),0 if i==0 else round(r.uniform(.01,.035),3),round(dy,3),round(r.uniform(-2.2,2.2),1),sx))
+        out.append((ch,round(sz,2),0 if i==0 else round(sp+r.uniform(.01,.035),3),round(dy,3),round(r.uniform(-2.2,2.2),1),sx))
     return out
 def parse(s):
     out=[]
@@ -39,7 +55,8 @@ def parse(s):
     return out
 def compose(items,H,pad=.16):
     gl=[];x=0
-    for ch,sz,gap,dy,rot,sx in items: g=glyph(ch,sz*H,rot,sx); x+=gap*H; gl.append((g,x,dy*H)); x+=g.shape[1]
+    for ch,sz,gap,dy,rot,sx in items:
+        g,off=latin(ch,sz*H,rot,sx) if LATIN(ch) else (glyph(ch,sz*H,rot,sx),0); x+=gap*H; gl.append((g,x,(dy+off*sz)*H)); x+=g.shape[1]
     top=min(y-g.shape[0]/2 for g,_,y in gl); bot=max(y+g.shape[0]/2 for g,_,y in gl); p=int(pad*H); C=np.zeros((int(bot-top)+2*p,int(x)+2*p),'u1')
     for g,x0,y in gl: X,Y=int(x0)+p,int(y-g.shape[0]/2-top)+p; C[Y:Y+g.shape[0],X:X+g.shape[1]]=np.maximum(C[Y:Y+g.shape[0],X:X+g.shape[1]],g)
     return C
@@ -88,18 +105,18 @@ def digit(d,H,rot=0):
     C=cv2.warpAffine(C,np.float32([[1,-.10,.05*S],[0,1,0]]),(S,S)); C=cv2.warpAffine(C,cv2.getRotationMatrix2D((S/2,S/2),rot,1),(S,S)); y,x=np.where(C>40); return np.pad(C[y.min():y.max()+1,x.min():x.max()+1],int(.12*H))
 def color(s): return RED if s=='red' else CREAM if s=='cream' else tuple(int(s.lstrip('#')[i:i+2],16) for i in(0,2,4))
 def main():
-    global FONT
+    global FONT,FONT_EN
     A=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); A.add_argument('text',nargs='?'); A.add_argument('-o','--out',required=True); A.add_argument('--role',choices=ROLE,default='card'); A.add_argument('--seed',type=int,default=3); A.add_argument('--color'); A.add_argument('--height',type=int); A.add_argument('--dry',type=float); A.add_argument('--fray',type=float); A.add_argument('--set',dest='lay'); A.add_argument('--digits',action='store_true'); A.add_argument('--font'); a=A.parse_args(); r=dict(ROLE[a.role])
-    if a.font: FONT=a.font
+    if a.font: FONT=FONT_EN=a.font
     if a.digits:
         for d in range(10):
             for v,(sd,rot) in enumerate(((20+d,-1.5),(60+d,2.0))): p=f'{a.out}{d}{"ab"[v]}.webp'; print(p,*store(ink(digit(d,900,rot),.40,sd,unit=900,splat=.7),p,a.height or 560,color(a.color or 'red'),.30,sd))
         return
     if not a.text: A.error('写要写的字，或者用 --digits')
-    miss=[c for c in a.text if not has(c)]
-    if miss: sys.exit('字库里没有这些字：'+''.join(miss)+'。换个说法，或者用 --font 指一款有这些字的行书字体。')
+    a.text=' '.join(a.text.split()); miss=[c for c in a.text if c!=' ' and not has(c)]
+    if miss: sys.exit('字库里没有这些字：'+''.join(miss)+'。换个说法，或者用 --font 指一款有这些字的行书字体。(these characters are not in the font)')
     lay=parse(a.lay) if a.lay else auto(a.text,a.seed)
-    if ''.join(x[0] for x in lay)!=a.text: sys.exit('--set 里的字和要写的字不一样')
+    if ''.join(x[0] for x in lay)!=a.text.replace(' ',''): sys.exit('--set 里的字和要写的字不一样')
     o=ink(compose(lay,r['H']),a.dry if a.dry is not None else r['dry'],a.seed,r['splat'],a.fray if a.fray is not None else r['fray'],r['unit']); w,h=store(o,a.out,a.height or r['out'],color(a.color) if a.color else r['rgb'],r['var'],a.seed)
     print(json.dumps(dict(file=a.out,text=a.text,width=w,height=h,seed=a.seed,set=' '.join(f"{c}:{s},{g},{d},{t},{x}" for c,s,g,d,t,x in lay)),ensure_ascii=False)); print(f'''<img class="ink{dict(card=' l1',line=' l2').get(a.role,'')}" src="{'/'.join(os.path.abspath(a.out).split(os.sep)[-2:])}" width="{w}" height="{h}" alt="{a.text}">''')
 if __name__=='__main__': main()

@@ -1,23 +1,29 @@
 # wandering-earth-skill
 
-[中文](README.zh-CN.md)
+[中文](README.zh-CN.md) · [Live demo](https://0okevino0.github.io/wandering-earth-skill/)
 
 A design skill for AI assistants. It makes web pages, control-room screens, title cards and 3D-printed objects look like they belong in *The Wandering Earth 2*.
 
-![Screen recording: ignition, then the camera pushes from a control tower into a live screen](docs/demo.webp)
+![Screen recording: BUILD IT in red brush strokes over a construction yard, a push into a live control screen, the same machine at night, then the sign-up section](docs/demo.webp)
 
-That is a web page being scrolled. The rooms are pre-rendered; the screens are live SVG you can click.
-
-![Nine shots: brush titles, control tower, countdown, command hall, ignition](skills/wandering-earth-ui/references/look.jpg)
+That is a web page being scrolled: a recruiting page for an invented school robotics club. The rooms are pre-rendered. The screens are live SVG you can click, and the last part is ordinary HTML you can read and act on.
 
 **An unofficial fan project, not connected with the film's producers.** Every picture, screen, machine and model here was modelled and drawn for this project. No film stills, emblems or title lettering are used.
 
-The guides are written in Chinese. You can still ask for things in English: the model reads the guides, not you. Brush lettering is Chinese only; English titles use an industrial sans.
+## Your own machine, everywhere
+
+The skill has your assistant build one small model of the thing your page is about, out of boxes and cylinders. Then it uses that model four times.
+
+![Four pictures of one small robot: as a wireframe on a screen, mountain-high in a construction yard, outside a control-room window, and lit up at night](docs/one-machine.jpg)
+
+So a page for a bakery doesn't look like a page for a robotics club. The one above came from [`mule.py`](skills/wandering-earth-ui/assets/club/mule.py), about 150 lines.
 
 ## What it makes
 
-- **Pages and screens**: brush-written titles, dense screens in five department palettes, shots that push from a room into a monitor, and calmer interfaces for software people really use.
-- **Printable objects**: how to choose between "reads as a building" and "reads as a tool", block out the mass, split it into parts, paint, weather and light it. Comes with a parts library and three printability checks.
+- **Pages.** Brush-written titles in English or Chinese, shots that push from a room into a monitor, then a section with the facts, the list and one button.
+- **Screens.** Dense boards in five department palettes, with one thing going wrong on each. Every number on them follows from a short list of facts.
+- **Software people really use.** The same look with readable type, keyboard access and honest empty and offline states.
+- **Printable objects.** How to choose between "reads as a building" and "reads as a tool", block out the mass, split it into parts, paint, weather and light it. Comes with a parts library and three printability checks.
 
 | Megastructure: engine lamp | Equipment: desktop tool crate |
 |---|---|
@@ -34,17 +40,23 @@ claude plugin marketplace add 0oKevino0/wandering-earth-skill
 claude plugin install wandering-earth-ui@wandering-earth-skill
 ```
 
-Or copy `skills/wandering-earth-ui` into `~/.claude/skills/`.
+**Codex, Cursor and other coding agents**
+
+```bash
+npx skills add 0oKevino0/wandering-earth-skill
+```
 
 **Claude app**: zip the `skills/wandering-earth-ui` folder and upload it in the Skills settings.
 
-**Other assistants**: ask it to start from `skills/wandering-earth-ui/SKILL.md`.
+**Anything else**: have it start from `skills/wandering-earth-ui/SKILL.md`. It is plain Markdown, Python and HTML.
 
 Then ask for what you want:
 
 - "Make a recruiting page for our robotics club in the Wandering Earth style"
 - "Design a monitoring screen for a cold-storage plant. Unit 3 is overheating"
 - "Design a printable headphone stand that looks like equipment from the base"
+
+The guides are written in Chinese, because the look comes from a Chinese film and its fans. You don't have to read them: ask in English, and you get English answers and English pages.
 
 ## Print without any AI
 
@@ -61,12 +73,13 @@ The lamp needs power: 5 V USB only. Have someone who knows electrics look it ove
 ```bash
 cd skills/wandering-earth-ui
 pip install numpy opencv-python-headless pillow fonttools brotli playwright "manifold3d>=4"
-python scripts/new_page.py ../../mysite --from film            # start from the page in the recording
-python assets/print/caddy.py -o caddy --number T-08            # rebuild the STL set with another number
-python scripts/print/inspect_print.py caddy                    # check whether it can be printed
+python scripts/new_page.py ../../mysite --from club                          # start from the page in the recording
+python scripts/brush.py "HOLD FAST" -o title.webp --role title               # write a title with the brush
+python scripts/blender/render.py day --draft --hero assets/club/mule.py:mule -o plates   # needs: pip install bpy OpenEXR
+python assets/print/caddy.py -o caddy --number T-08                          # rebuild the STL set with another number
 ```
 
-Add `-h` to any script for its options. Rendering new scenes also needs `pip install bpy OpenEXR`; slicing needs PrusaSlicer. Everything was run on Linux with Python 3.11 or later. macOS and Windows are untested.
+Add `-h` to any script for its options. Slicing needs PrusaSlicer. To see whether everything runs on your machine, use `python tests/smoke.py` from the top folder; the same test is set up to run on Windows, macOS and Linux for every change.
 
 ## Contributing
 

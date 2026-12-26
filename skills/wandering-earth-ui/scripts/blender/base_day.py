@@ -1,5 +1,6 @@
 """白天的基地：没完工的发动机、塔吊、集装箱、车流。python base_day.py <宽> <采样> open|window
-open 开场大景，发动机偏右，左边留天空放片名；window 塔台窗外那一幅，发动机居中"""
+open 开场大景，发动机偏右，左边留天空放片名；window 塔台窗外那一幅，发动机居中
+环境变量 WE_HERO=机器.py:函数 把发动机换成自己搭的机器，WE_HERO_HIGH 多高，WE_HERO_TURN 转几度"""
 import sys,json; from lib import *
 W=int(sys.argv[1]); SPP=int(sys.argv[2]); mode=sys.argv[3] if len(sys.argv)>3 else 'open'; s=reset(W,round(W/2.2),SPP,f'{OUT}/day-{mode}.exr'); s.cycles.max_bounces=4; R.seed(12)
 world((.58,.72,.78),.62)
@@ -14,34 +15,38 @@ strip(-26,30,-80,6000,asp); strip(26,30,-80,6000,asp); strip(0,8,-80,6000,conc,-
 for k in range(150):
     y=-60+k*24
     for x in(-36,-16,16,36): prism([(0,0),(.5,0),(.5,9),(0,9)],.05,line,'z','dash',loc=(rd(y)+x,y,-59.5))
-# engine shell with open bays, scaffolds and tower cranes
-tiers=[(2350,0),(2300,210),(1980,260),(1930,430),(1560,480),(1500,690),(1120,760),(1060,980),(700,1050),(640,1330),(560,1360),(560,1560)]
-revolve(tiers,48,steel,'body',loc=(ex,ey,base)); pier=[(1980,0),(1980,560),(1420,820),(1010,1300),(760,2020),(690,2230),(560,2230),(600,1900),(650,1400),(900,800),(1000,0)]
 G=Boxes();D=Boxes();Ru=Boxes();Wh=Boxes()
-def cut(p,h):
-    out=[]; n=len(p)
-    for i in range(n):
-        a,b=p[i],p[(i+1)%n]
-        if a[1]<=h: out.append(a)
-        if (a[1]<=h)!=(b[1]<=h): f=(h-a[1])/(b[1]-a[1]); out.append((a[0]+(b[0]-a[0])*f,h))
-    return out
-hs=[2230,2230,1950,2230,1620,1300,2230,2080,1450,2230,2230,1760,2230,2230,1980,2230]
-for i in range(16):
-    a=2*math.pi*(i+.5)/16; prism(cut(pier,hs[i]),95,steel,'y','pier',loc=(ex,ey,base),rot=(0,0,a)); cs,sn=math.cos(a),math.sin(a)
-    if sn>.3: continue
-    for k in range(300):
-        z=R.random()*hs[i]; rs=np.interp(z,[0,560,820,1300,2020,2230],[1980,1980,1420,1010,760,690]); off=R.choice((-1,1))*50; r=rs-R.uniform(8,150); (G if R.random()<.8 else Ru).add((ex+r*cs-off*sn,ey+r*sn+off*cs,base+z),(R.uniform(10,60),R.uniform(6,22),R.uniform(8,50)),a)
-    for k in range(int(hs[i]/98)):
-        z=80+k*98; rs=np.interp(z,[0,560,820,1300,2020,2230],[1980,1980,1420,1010,760,690]); D.add((ex+(rs-40)*cs,ey+(rs-40)*sn,base+z),(130,122,20),a)
-for r,z0,z1 in((2325,0,205),(1955,262,428),(1530,482,688),(1090,762,976),(670,1052,1326)):
-    n=int(r/13)          # buttresses, decks and shutters in rows
-    for k in range(n):
-        a=math.pi+math.pi*(k+.5)/n; c_,s_=math.cos(a),math.sin(a); G.add((ex+(r+14)*c_,ey+(r+14)*s_,base+(z0+z1)/2),(34,9,z1-z0),a)
-        if k%4==0: G.add((ex+(r+34)*c_,ey+(r+34)*s_,base+(z0+z1)/2+10),(76,26,z1-z0+34),a)
-        if k%9==4 and R.random()<.7: (Ru if R.random()<.5 else D).add((ex+(r+40)*c_,ey+(r+40)*s_,base+z0+(z1-z0)*R.uniform(.2,.8)),(60,R.uniform(50,120),R.uniform(24,60)),a)
-    for z in np.arange(z0+34,z1,46):
-        for k in range(n//2): a=math.pi+math.pi*(k+.5)/(n//2); D.add((ex+(r+18)*math.cos(a),ey+(r+18)*math.sin(a),base+z),(46,math.pi*r/(n//2)*1.02,7),a)
-    for k in range(int(n*.8)): a=math.pi+math.pi*R.random(); G.add((ex+(r-60)*math.cos(a),ey+(r-60)*math.sin(a),base+z1+R.uniform(6,30)),(R.uniform(20,90),R.uniform(20,90),R.uniform(14,64)),a)
+HERO=os.environ.get('WE_HERO'); ring=2150
+if HERO:                 # 自己的机器当主角：站在一圈混凝土台子上，塔吊围着它
+    high,turn=float(os.environ.get('WE_HERO_HIGH') or (1750 if mode=='window' else 2750)),float(os.environ.get('WE_HERO_TURN') or 205); foot=hero(HERO,(ex,ey,base+96),high,turn,dict(steel=steel,dark=dark,white=wht,orange=org,rust=rust,concrete=conc)); ring=max(1100,foot*1.12)
+    revolve([(foot*1.16,-20),(foot*1.13,40),(foot*1.02,44),(foot*1.0,96),(0,96)],64,conc,'pad',loc=(ex,ey,base))
+else:                    # engine shell with open bays, scaffolds and tower cranes
+    tiers=[(2350,0),(2300,210),(1980,260),(1930,430),(1560,480),(1500,690),(1120,760),(1060,980),(700,1050),(640,1330),(560,1360),(560,1560)]
+    revolve(tiers,48,steel,'body',loc=(ex,ey,base)); pier=[(1980,0),(1980,560),(1420,820),(1010,1300),(760,2020),(690,2230),(560,2230),(600,1900),(650,1400),(900,800),(1000,0)]
+    def cut(p,h):
+        out=[]; n=len(p)
+        for i in range(n):
+            a,b=p[i],p[(i+1)%n]
+            if a[1]<=h: out.append(a)
+            if (a[1]<=h)!=(b[1]<=h): f=(h-a[1])/(b[1]-a[1]); out.append((a[0]+(b[0]-a[0])*f,h))
+        return out
+    hs=[2230,2230,1950,2230,1620,1300,2230,2080,1450,2230,2230,1760,2230,2230,1980,2230]
+    for i in range(16):
+        a=2*math.pi*(i+.5)/16; prism(cut(pier,hs[i]),95,steel,'y','pier',loc=(ex,ey,base),rot=(0,0,a)); cs,sn=math.cos(a),math.sin(a)
+        if sn>.3: continue
+        for k in range(300):
+            z=R.random()*hs[i]; rs=np.interp(z,[0,560,820,1300,2020,2230],[1980,1980,1420,1010,760,690]); off=R.choice((-1,1))*50; r=rs-R.uniform(8,150); (G if R.random()<.8 else Ru).add((ex+r*cs-off*sn,ey+r*sn+off*cs,base+z),(R.uniform(10,60),R.uniform(6,22),R.uniform(8,50)),a)
+        for k in range(int(hs[i]/98)):
+            z=80+k*98; rs=np.interp(z,[0,560,820,1300,2020,2230],[1980,1980,1420,1010,760,690]); D.add((ex+(rs-40)*cs,ey+(rs-40)*sn,base+z),(130,122,20),a)
+    for r,z0,z1 in((2325,0,205),(1955,262,428),(1530,482,688),(1090,762,976),(670,1052,1326)):
+        n=int(r/13)          # buttresses, decks and shutters in rows
+        for k in range(n):
+            a=math.pi+math.pi*(k+.5)/n; c_,s_=math.cos(a),math.sin(a); G.add((ex+(r+14)*c_,ey+(r+14)*s_,base+(z0+z1)/2),(34,9,z1-z0),a)
+            if k%4==0: G.add((ex+(r+34)*c_,ey+(r+34)*s_,base+(z0+z1)/2+10),(76,26,z1-z0+34),a)
+            if k%9==4 and R.random()<.7: (Ru if R.random()<.5 else D).add((ex+(r+40)*c_,ey+(r+40)*s_,base+z0+(z1-z0)*R.uniform(.2,.8)),(60,R.uniform(50,120),R.uniform(24,60)),a)
+        for z in np.arange(z0+34,z1,46):
+            for k in range(n//2): a=math.pi+math.pi*(k+.5)/(n//2); D.add((ex+(r+18)*math.cos(a),ey+(r+18)*math.sin(a),base+z),(46,math.pi*r/(n//2)*1.02,7),a)
+        for k in range(int(n*.8)): a=math.pi+math.pi*R.random(); G.add((ex+(r-60)*math.cos(a),ey+(r-60)*math.sin(a),base+z1+R.uniform(6,30)),(R.uniform(20,90),R.uniform(20,90),R.uniform(14,64)),a)
 def lattice(B,p0,p1,w,seg):
     p0,p1=Vector(p0),Vector(p1); d=(p1-p0); L=d.length; q=d.to_track_quat('Z','Y').to_matrix().to_4x4(); M=__import__('mathutils').Matrix.Translation(p0)@q
     for a,b in((-1,-1),(1,-1),(1,1),(-1,1)): B.add((a*w/2,b*w/2,L/2),(w*.12,w*.12,L),0,1,M)
@@ -56,8 +61,8 @@ def crane(x,y,h,jib,yaw,B=None,w=None,z0=-60):
     B=B or Ru; w=w or h*.022; lattice(B,(x,y,z0),(x,y,z0+h),w,w*1.6); c,sn=math.cos(yaw),math.sin(yaw); t=z0+h; lattice(B,(x,y,t),(x+jib*c,y+jib*sn,t+jib*.04),w*.8,w*1.5); lattice(B,(x,y,t),(x-jib*.32*c,y-jib*.32*sn,t),w*.8,w*1.5); B.add((x-jib*.30*c,y-jib*.30*sn,t-w),(w*2.2,w*1.6,w*2.4),yaw); B.add((x,y,t+w*2),(w*.4,w*.4,w*5),yaw)
     for f in(.45,.95): p0=Vector((x,y,t+w*4.4)); p1=Vector((x+jib*f*c,y+jib*f*sn,t+w*.5)); d=p1-p0; M=__import__('mathutils').Matrix.Translation((p0+p1)/2)@d.to_track_quat('Z','Y').to_matrix().to_4x4(); B.add((0,0,0),(w*.10,w*.10,d.length),0,1,M)
     B.add((x+jib*.7*c,y+jib*.7*sn,t-h*.12),(w*.08,w*.08,h*.24),yaw); B.add((x+jib*.7*c,y+jib*.7*sn,t-h*.25),(w*1.2,w*1.2,w*.7),yaw)
-for a,h,j,yw in((3.5,2500,900,.4),(4.1,2900,1000,2.6),(4.75,2650,860,-.5),(5.35,3000,1050,3.4),(5.95,2400,800,2.2)): crane(ex+2150*math.cos(a),ey+2150*math.sin(a),h,j,yw)
-crane(ex+520,ey-300,3150,900,2.9,w=54); crane(ex-420,ey-260,2950,820,.3,w=54)
+for a,h,j,yw in((3.5,2500,900,.4),(4.1,2900,1000,2.6),(4.75,2650,860,-.5),(5.35,3000,1050,3.4),(5.95,2400,800,2.2)): crane(ex+ring*math.cos(a),ey+ring*math.sin(a),h,j,yw)
+if not HERO: crane(ex+520,ey-300,3150,900,2.9,w=54); crane(ex-420,ey-260,2950,820,.3,w=54)
 # yard: gantries, containers, sheds, towers, tanks, vehicles
 def gantry(x,y,B,h=74,sp=64):
     for sx in(-1,1):
@@ -109,4 +114,4 @@ else:
     # a crane hook and a girder edge close to the lens, for depth
     c0=Vector((-30,-150,26))
     camera(c0,c0+Vector((-66,1000,152)),24)
-json.dump(dict(hor=project((0,16000,-60)),e=project((ex,ey,base+2230)),b=project((ex,ey-2300,base))),open(f'{OUT}/day-{mode}.json','w')); render()
+json.dump(dict(hor=project((0,16000,-60)),e=project((ex,ey,base+2230)),b=project((ex,ey-2300,base))),open(f'{OUT}/day-{mode}.json','w',encoding='utf-8')); render()

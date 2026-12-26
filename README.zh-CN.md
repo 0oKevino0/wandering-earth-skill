@@ -1,20 +1,30 @@
 # wandering-earth-skill
 
-[English](README.md)
+[English](README.md) · [在线演示](https://0okevino0.github.io/wandering-earth-skill/)
 
 一套给 AI 用的设计 skill：让做出来的网页、屏幕、字卡和 3D 打印件，看着像《流浪地球2》里的东西。
 
-![录屏：点火，然后镜头从控制塔推进一块能操作的屏幕](docs/demo.webp)
+![录屏：红色毛笔大字 BUILD IT 压在工地上，镜头推进一块能操作的屏幕，同一台机器的夜景，最后是报名的正文](docs/demo.webp)
 
-上面是示例网页的录屏。
+上面是一张网页的录屏，给一个虚构的学校机器人社做的招新页。中文的例子是七场戏的[《移山工坊》](https://0okevino0.github.io/wandering-earth-skill/film/)：
 
 ![九个镜头：毛笔大字、控制塔、倒计时、指挥大厅、点火](skills/wandering-earth-ui/references/look.jpg)
 
 **非官方同人项目，和电影出品方没有关系。** 画面、屏幕、机器和模型都是自己建模、自己画的，没有用电影截图、徽章和片名字形。
 
+## 每个人做出来的都不一样
+
+它会先用方块和圆柱，给你的题目搭一台自己的小模型，然后把这一个模型用四次：屏幕里的线框，工地上山一样高的巨物，控制室窗外那一座，夜里亮着灯的那一座。
+
+![同一台小机器人的四张图：屏幕里的线框、工地上的巨构、控制室窗外、夜里](docs/one-machine.jpg)
+
+换一个题目，画面就换了。图里这台来自 [`mule.py`](skills/wandering-earth-ui/assets/club/mule.py)，一百五十行左右。
+
 ## 能做什么
 
-**画面和屏幕**：毛笔大字、五套部门配色的密集屏幕、从房间推进屏幕的镜头、真正给人用的软件界面。
+**网页**：中文或英文的毛笔大字，从房间推进屏幕的镜头，后面接正文：几个事实、一张清单、一个按钮。
+
+**屏幕**：五套部门配色，每块屏上都有一件正在出的事；还有真正给人用的软件界面，字够大、能用键盘、断线会说断线。
 
 ![六块屏幕：发动机、升降井、雷达、网络、自运算、点火](skills/wandering-earth-ui/references/boards-1.jpg)
 
@@ -35,11 +45,10 @@ claude plugin marketplace add 0oKevino0/wandering-earth-skill
 claude plugin install wandering-earth-ui@wandering-earth-skill
 ```
 
-或者只要文件夹：
+**Codex、Cursor 和其他编程助手**
 
 ```bash
-git clone https://github.com/0oKevino0/wandering-earth-skill
-mkdir -p ~/.claude/skills && cp -r wandering-earth-skill/skills/wandering-earth-ui ~/.claude/skills/
+npx skills add 0oKevino0/wandering-earth-skill
 ```
 
 **Claude 应用**：把 `skills/wandering-earth-ui` 这个文件夹压成 zip，在技能（Skills）设置里上传。
@@ -68,18 +77,21 @@ mkdir -p ~/.claude/skills && cp -r wandering-earth-skill/skills/wandering-earth-
 cd skills/wandering-earth-ui
 pip install numpy opencv-python-headless pillow fonttools brotli playwright "manifold3d>=4"
 python scripts/new_page.py ../../mysite --from single          # 开一页，再改成自己的
-python scripts/brush.py 北港 -o title.webp --role title         # 写毛笔字
+python scripts/brush.py 北港 -o title.webp --role title         # 写毛笔字，英文也行
+python scripts/blender/render.py day --draft --hero assets/club/mule.py:mule -o plates     # 把一台机器放大成巨物，要先 pip install bpy OpenEXR
 python assets/print/caddy.py -o caddy --number T-08            # 换个编号，重新生成一套 STL
 python scripts/print/inspect_print.py caddy                    # 查能不能打
 ```
 
-每个脚本加 `-h` 看用法。渲实景图和产品图另外要 `pip install bpy OpenEXR`，切片要装 PrusaSlicer。脚本在 Linux、Python 3.11 以上跑过，macOS 和 Windows 还没试过。
+每个脚本加 `-h` 看用法。渲实景图和产品图要 `bpy` 和 `OpenEXR`，切片要装 PrusaSlicer。想知道在自己电脑上能不能跑，在最外层运行 `python tests/smoke.py`；同一套自检已经设成每次改动在 Windows、macOS、Linux 上各跑一遍。
 
 ## 仓库里有什么
 
 ```
 skills/wandering-earth-ui/   skill 本体：SKILL.md 入口，references/ 说明，assets/ 零件和例子，scripts/ 脚本
 prints/                      两件东西的 STL 和零件表
+tests/smoke.py               自检：把每个脚本真跑一遍
+tools/build_demo.py          把例子打成在线演示
 THIRD_PARTY.md               字体、地球影像、海岸线的来源
 ```
 

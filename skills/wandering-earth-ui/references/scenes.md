@@ -17,19 +17,36 @@
 
 两间屋里的衣服上写的是 `CREW 07 / CONTROL ROOM`，侧面小屏是升降井、雷达、世界地图这些通用内容，换成码头、车间、船坞都说得通。正中那块屏会被页面上活的界面盖住。
 
+## 把主角换成自己的机器
+
+现成的大景里站着一座发动机，不换它，谁做出来都是同一片工地。`--hero` 把它换成你给屏幕搭的那台机器，放大到两千多米高：
+
+```bash
+python scripts/blender/render.py day   --draft --hero mysite/mule.py:mule -o mysite/plates --name yard
+python scripts/blender/render.py night --draft --hero mysite/mule.py:mule --truck "ROOM 214|PIT CREW" -o mysite/plates
+python scripts/blender/render.py tower --draft --hero mysite/mule.py:mule --screens screens --uniform "ROOM 214|PIT CREW" --duty "PIT CONTROL|DUTY OFFICER" -o mysite/plates --name pit     # 控制室窗外那一座
+```
+
+- 什么机器都行，越是小东西放大了越好看：书包大的机器人、咖啡机、缝纫机。剪影要清楚，最好有一处伸出去。
+- 大面上会自动补楼板线、竖肋和小箱体，夜里再开几百扇窗、在高处挂航空灯。尺度是这些小东西给的，没有它们，放大以后只是一个光溜溜的模型。
+- 颜色跟着模型里的 `m.paint()` 走。橙色一两处就够。
+- `--hero-high` 高度，室外默认 2750，窗外默认 1750，再高头顶会被窗框切掉。`--hero-turn` 转几度，默认 205：伸出去的那一头朝左，朝着片名。
+- 页面上 `data-at` 的第一个数写机器在图里的横向位置，手机才裁得对。夜景里没有喷流，用 `data-fx="snow"`，不要用 `ignition`。
+- 自己渲的房间不用写进 `plates.js`，放在 `Film.start({ rooms: { pit: {…} } })` 里，那一行渲完会打印出来。
+
 ## 换成自己的内容：重渲一次
 
-题目和现成的图对不上时再做：衣服上的字、侧屏的内容、窗外的东西。
+题目和现成的图对不上时再做：衣服上的字、侧屏的内容。上面那种换主角的，已经包括这一步。
 
 ```bash
 pip install bpy numpy opencv-python-headless OpenEXR pillow fonttools brotli
 mkdir screens
 python scripts/shoot.py board mysite lifting -o screens/main.png                 # 正中那块
-python scripts/shoot.py board mysite crew    -o screens/1.png                    # 其余的会轮流贴到小屏上，两三张就够
+python scripts/shoot.py board mysite crew    -o screens/1.png                    # 其余的会轮流贴到小屏上，三张最好，两块吊屏才不会一样
 python scripts/blender/render.py tower --draft --screens screens --uniform "NORTH PORT|LIFT CREW" --duty "PORT CONTROL|DUTY OFFICER"
 ```
 
-`--draft` 出 1100 像素宽的小样，一分钟左右。构图和文字都对了，去掉 `--draft` 渲正式的 2400 宽。两核 CPU 上塔台约 8 分钟，大厅约 10 分钟，白天大景约 3 分钟；夜景按小样推算 10 分钟上下。渲完会打印一行，贴进页面的 `plates/plates.js`。
+`--draft` 出 1000 像素宽的小样，十几秒到一分钟。构图和文字都对了，去掉 `--draft` 渲正式的，2400 到 2800 宽。两核 CPU 上白天大景一两分钟，夜景约 4 分钟，塔台连窗外那张约 8 分钟，大厅约 10 分钟。渲完会打印一行，贴进页面的 `plates/plates.js`，或者写进 `Film.start` 的 `rooms`。
 
 其他场景：`render.py day | night | space:card | space:end`。`--truck "北方航运|NORTH LINE"` 换夜景里卡车上的字。太空场景第一次会去下载地球贴图。
 

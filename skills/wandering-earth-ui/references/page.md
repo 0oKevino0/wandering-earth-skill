@@ -7,6 +7,7 @@
 ```bash
 python scripts/new_page.py mysite --from single      # 一间房加一块屏，从这里改起最快
 python scripts/new_page.py mysite --from film        # 七场戏的完整例子
+python scripts/new_page.py mysite --from club        # 三场戏加正文，英文，机器人社招新
 ```
 
 没有 Python 就手动复制：`assets/kit`、`assets/plates`、`assets/ink`、`assets/lines` 四个文件夹，加上 `assets/single/` 里的全部文件，放进同一个文件夹。
@@ -54,12 +55,12 @@ python scripts/new_page.py mysite --from film        # 七场戏的完整例子
 | `data-board` | `Boards` 里的名字 |
 | `data-focus` | 手机上屏幕先露出哪一截，0 最左，1 最右 |
 | `data-alt` | 房间图的文字说明 |
-| `data-depth`、`data-fx` | 深度图；`haze` 白天的雾，`ignition` 夜里点火和雪，`still` 只有视差 |
+| `data-depth`、`data-fx` | 深度图；`haze` 白天的雾，`ignition` 夜里点火和雪，`snow` 只有风雪，`still` 只有视差 |
 | `data-at="x y 宽屏x"` | 画面的重点在图里的位置（0 到 1）：手机上以 `x` 为中心裁，宽屏以第三个数为中心 |
 | `data-fy` | 上下裁切时以哪里为中心 |
 | `--pos`、`--pos-s` | 普通图片的裁切位置，后一个只管手机 |
 
-`Film.start` 还收 `rooms`（临时加房间）、`navLabel`、`onScene(id)`。脚本里可以调用 `Film.to('tower', 1.2)` 跳到某场戏的第 1.2 屏。
+`Film.start` 还收 `rooms`（自己渲的房间写在这里，不用改 `plates.js`）、`navLabel`、`skipLabel`、`onScene(id)`。引擎自己写到页面上的几个词（重放、跳过片子）跟着 `<html lang>` 走。脚本里可以调用 `Film.to('tower', 1.2)` 跳到某场戏的第 1.2 屏。
 
 倒计时：`countdown` 给一个带时区的时间，屏幕里的 `WE.Clock` 会自己走；`<span data-days="ink/red-"></span>` 换成毛笔的天数；`data-days-text="… IN # DAYS|… IN 1 DAY|… IS HERE"` 写英文，三段分别是多天、一天、已经到了。归零以后带 `data-days-row` 的那一行整个消失，不会变成负数。
 
@@ -76,6 +77,43 @@ python scripts/new_page.py mysite --from film        # 七场戏的完整例子
 7. 片尾：一句话，出处。
 
 不用全做。三场就能成立：大景，屋子加屏幕，片尾。明暗要交替，两场暗的挨着就分不出换场。
+
+## 片子后面的正文
+
+画面让人记住，正文让人读、让人点。招新、活动、产品、作品都有这一半：时间、地点、价钱、清单、报名。写在 `</main>` 后面，一块一个 `<section class="after">`。引擎让它从下面推上来盖住画面，底下那条里自动加上它的名字：
+
+```html
+</main>
+<section class="after" id="posts" data-nav="岗位">
+  <div class="side">
+    <header class="name"><h2><img class="ink l1" data-src="ink/crew.webp" width="814" height="300" alt="招人"></h2><p class="en">SIX POSTS OPEN</p></header>
+    <figure class="keyed"><img data-src="lines/mule-w.webp" width="736" height="1021" alt="机器人的线稿，1 在升降架上……"><b style="left:42%;top:49%">1</b></figure>
+  </div>
+  <div>
+    <div class="txt"><p class="lead">两三句话，说清这是什么、差什么。</p><p>再一段，打消顾虑。</p></div>
+    <table class="list"><thead><tr><th scope="col">岗位</th><th scope="col">做什么</th><th scope="col">时间</th></tr></thead>
+      <tbody><tr><td><b>1</b>升降架</td><td>换掉弯的链轮，让它升过 92 厘米。</td><td>每周 4 小时</td></tr></tbody></table>
+    <p class="acts"><a class="do" href="mailto:…">报名</a><span>或者周二下午直接来</span></p>
+  </div>
+</section>
+```
+
+| 类名 | 用在哪 |
+|---|---|
+| `.after` | 一块正文。左窄右宽两栏，手机上叠成一列 |
+| `.side` | 左栏，往下滚的时候留在原地。毛笔小标题 `.name`，下面可以放一张线稿 |
+| `.keyed` | 图上编号，和清单里的 `<td><b>1</b>` 对得上。图用主角机器的线稿：哪个岗位、哪项功能管哪一处，一眼看清 |
+| `.lead`、`.txt` | 开头那段大一号；正文一行不超过四十个汉字 |
+| `.facts` | 三四个关键事实：`<dl class="facts"><div><dt>时间</dt><dd>周二、周四</dd><dd>15:30 到 17:30</dd></div>…</dl>` |
+| `.list` | 清单，三列以内，手机上一行拆成一块。已经满了的行加 `class="off"` |
+| `.acts`、`.do` | 一块正文只放一个实心按钮，其余用带下划线的字 |
+| `.ask` | 一问一答，里面放 `<details><summary>问</summary><p>答</p></details>` |
+
+- **必须让人知道的事都要写进正文**，时间、地点、价钱、怎么报名，不能只出现在屏幕里。屏里的字是画面，手机上读不全，读屏软件也读不到。
+- 后面有正文的页面，片子放三场就够，别让人滚二十屏才看到报名。用键盘的人第一下 Tab 就是“跳过片子，看正文”，引擎自动加。
+- 按钮写按下去会发生什么：`报名`、`写信问一个位置`。不写 `立即开启`。
+- 不加圆角卡片、阴影和图标。这一块靠亮线、灰表头和大数字撑起来，和屏幕是同一套东西。
+- 非官方声明、出处放在最后一块的末尾，用 `<small>`。
 
 ## 推镜头的算法
 
@@ -94,7 +132,7 @@ python scripts/new_page.py mysite --from film        # 七场戏的完整例子
 - 每张毛笔字都有 `alt`，标题在 `h1`、`h2` 里，读屏软件能按标题走。
 - 每块屏有一句 `label`，说清楚屏上发生了什么。屏里的小字只是纹理，任何人必须知道的事要在画面外再写一次。
 - 图片按需加载：到了这一场才取这一场和下一场的图。
-- 键盘：场景名和按钮都能 Tab 到，焦点有框。
+- 键盘：场景名和按钮都能 Tab 到，焦点有框；有正文的页面，第一下 Tab 能直接跳到正文。
 
 ## 一个 HTML 装下全部
 

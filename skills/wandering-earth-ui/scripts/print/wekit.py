@@ -9,6 +9,7 @@
 两个完整例子：assets/print/lamp.py（巨构：一座发动机），assets/print/caddy.py（设备：一只工具舱）。
 尺寸都按 0.4 喷嘴、0.2 层高定，换喷嘴时先改 NOZZLE。"""
 import json,math,os,random,sys
+for _s in(sys.stdout,sys.stderr): getattr(_s,'reconfigure',lambda **k:0)(encoding='utf-8',errors='replace')     # Windows 默认不是 UTF-8，不改这里一输出中文就报错
 import numpy as np
 from manifold3d import Manifold as Solid, CrossSection as Section, Mesh, JoinType, triangulate
 
@@ -190,7 +191,7 @@ class Model:
         for p in s.d['parts']:
             q=s.solids[p['name']]; write_stl(f"{out}/parts/{p['name']}.stl",q); b=q.bounding_box(); p['size']=[round(b[i+3]-b[i],1) for i in range(3)]; p['cm3']=round(q.volume()/1000,2)
             if p['printed']: r=q.rotate(LAY[p['lay']]); c=r.bounding_box(); write_stl(f"{out}/print/{p['name']}.stl",r.translate((-(c[0]+c[3])/2,-(c[1]+c[4])/2,-c[2])))
-        json.dump(s.d,open(out+'/model.json','w'),ensure_ascii=False,indent=1); print(s.d['name'],'写好了：',out); hit=s.clash() if clash else []
+        json.dump(s.d,open(out+'/model.json','w',encoding='utf-8'),ensure_ascii=False,indent=1); print(s.d['name'],'写好了：',out); hit=s.clash() if clash else []
         print('零件互相不打架' if not hit else '重叠的零件（mm³）：'+'，'.join(f'{a} 和 {b} {v:.2f}' for a,b,v in hit)) if clash else None
     def sweep(s,name,move,skip=(),n=12):
         """会动、要插拔的零件走一趟：从原位到 move，分 n 步，看路上撞不撞"""

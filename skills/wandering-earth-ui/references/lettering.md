@@ -16,6 +16,21 @@
 
 **怎么起名字。** 第一行是地方，第二行是房间，念出来像广播：“昆仑基地 / 行星发动机控制塔”“北港码头 / 构件吊装调度室”“地下四千米 / 联合指挥大厅”。英文两行，全大写，直译。不用电影里的地名组合和机构名。
 
+## 英文页
+
+看页面的人读英文，大字就写英文，还是毛笔。脚本看到英文会自动换成 Protest Revolution，一款像刷在墙上的标语体；志莽行书也有英文字母，但它的 F 像 J，`LEFT`、`FAST` 会被认错。
+
+```bash
+python scripts/brush.py "BUILD IT" -o mysite/ink/build.webp --role title
+python scripts/brush.py "ROOM 214" -o mysite/ink/room.webp --role card
+```
+
+- 全大写，一行一到三个词，最好两个。英文比中文宽得多：同样高的字卡，四个汉字占 26vw，`ROOM 214` 要 32vw。样式里给字卡留了上限 28vw，超了会自动缩小，所以宁可换短词。
+- 正文左边的小标题窄，两个词就拆成两张图，上下摞：`CREW` / `WANTED`。
+- 起名字和中文一个路子：第一行地方，第二行房间，像广播里念的，`NORTH PORT / LIFTING CONTROL`。片名用动词，`BUILD IT`、`HOLD FAST`，不用形容词。
+- 下面那两行小字还是 Rajdhani，写实在的信息，时间、地点，不要把大字再翻译一遍。
+- 带重音的西文字母也能写。俄文、日文假名没有，用 `--font` 指一款有的，先看授权。
+
 ## 用脚本写
 
 ```bash
@@ -41,11 +56,11 @@ python scripts/brush.py 移山工坊 -o title.webp --role title --set "移:1.12,
 - 飞白顺着笔画走吗？飞白应该像一根根笔毛拖出来的，不是撒上去的噪点。
 - 缩到真正显示的大小再看一次。字卡第二行显示时只有五六十像素高。
 
-字形来自志莽行书（SIL OFL 1.1，字体在 `scripts/fonts/`）。换别的行书用 `--font`，先看授权。库里没有的字脚本会直接说，换个说法，或换字体。阿拉伯数字不要用字库里的，它的 4 像 9；用 `--digits` 或者 `assets/ink/red-*.webp`。
+中文字形来自志莽行书，英文来自 Protest Revolution（都是 SIL OFL 1.1，字体在 `scripts/fonts/`）。换别的毛笔字体用 `--font`，先看授权。库里没有的字脚本会直接说，换个说法，或换字体。倒计时那种单独的大数字用 `--digits` 或者 `assets/ink/red-*.webp`，每个数字有两种写法；夹在名字里的数字（`第4号井`、`ROOM 214`）直接写就行。
 
 ## 没有 Python：在浏览器里写
 
-同一套算法的浏览器版是 `assets/kit/brush.js`。把 `scripts/fonts/zhi-mang-xing.woff2` 复制到页面的 `kit/fonts/`，然后：
+同一套算法的浏览器版是 `assets/kit/brush.js`。把 `scripts/fonts/` 里要用的那个字体复制到页面的 `kit/fonts/`，中文是 `zhi-mang-xing.woff2`，英文是 `protest-revolution.woff2`，然后：
 
 ```html
 <img class="ink l1" data-brush="北港码头" data-role="card" alt="北港码头">
@@ -54,7 +69,7 @@ python scripts/brush.py 移山工坊 -o title.webp --role title --set "移:1.12,
 <script src="kit/brush.js"></script>
 ```
 
-页面一打开就写好。每张要算一到三秒，会卡住页面一下，字体文件也有 1.9 MB，所以能跑 Python 就先跑 Python。只能交一个 HTML 文件、又读不到本地字体时，把 `Brush.font` 指到能访问的字体网址。
+页面一打开就写好。每张要算一到三秒，会卡住页面一下；中文字体有 1.9 MB，英文的不到 0.2 MB。能跑 Python 就先跑 Python。只能交一个 HTML 文件、又读不到本地字体时，把 `Brush.font`（英文是 `Brush.fontEn`）指到能访问的字体网址。
 
 两条路都走不通，就用 `assets/ink/` 里现成的字和数字，把内容写成这些词能用的样子；不要退回黑体大字。
 

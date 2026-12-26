@@ -135,7 +135,7 @@ if ROOM=='tower':
     # view and light
     VE=.76
     pl=mat('view',(0,0,0),1,spec=0); n=pl.node_tree.nodes; t=n.new('ShaderNodeTexImage'); t.image=image(os.path.abspath(OUT+'/view.png')); t.extension='MIRROR'; pl.node_tree.links.new(t.outputs[0],n['Principled BSDF'].inputs['Emission Color']); n['Principled BSDF'].inputs['Emission Strength'].default_value=VE
-    D=14; ww=D*36/27*.93*20.5/16.2; hh=ww/2.2; hv=json.load(open(OUT+'/day-window.json'))['b'][1]; o=quad([(-ww*.8,D-4.25,CZ-hh*(1-hv)),(ww*.8,D-4.25,CZ-hh*(1-hv)),(ww*.8,D-4.25,CZ+hh*hv),(-ww*.8,D-4.25,CZ+hh*hv)],pl,'view'); o.visible_diffuse=False
+    D=14; ww=D*36/27*.93*20.5/16.2; hh=ww/2.2; hv=json.load(open(OUT+'/day-window.json',encoding='utf-8'))['b'][1]; o=quad([(-ww*.8,D-4.25,CZ-hh*(1-hv)),(ww*.8,D-4.25,CZ-hh*(1-hv)),(ww*.8,D-4.25,CZ+hh*hv),(-ww*.8,D-4.25,CZ+hh*hv)],pl,'view'); o.visible_diffuse=False
     for i,c in enumerate(((-.3,0),(1.3,0),(1.3,1),(-.3,1))): o.data.uv_layers[0].data[i].uv=c
     for a,b in zip(P,P[1:]):
         c=((a[0]+b[0])/2,(a[1]+b[1])/2); nn=Vector((c[0]*.55,c[1]+1.2)).normalized(); l=light('AREA',(c[0]+nn[0]*.9,c[1]+nn[1]*.9,2.6),(.80,.95,1),100*math.dist(a,b)/3,(c[0]-nn[0]*2.2,c[1]-nn[1]*2.2,.7),math.dist(a,b)*.72); l.visible_camera=False; l.visible_glossy=False
@@ -178,7 +178,7 @@ else:
     for x in(-8.4,8.4): cyl(.32,30,(x,9,HZ-1.05),MT['steel'],'y',26)
     wl.make('walls',wall); st.make('steel',MT['steel'],.01); lt.make('tubes',glow('tube',(.72,.93,1),4.2)); l2.make('leds',glow('tube2',(.25,.72,.80),2.6))
     light('AREA',(0,SY-1.2,5),(.60,.80,1),520,(0,4,1),9).visible_camera=False; light('AREA',(0,6,HZ-1.6),(.62,.85,1),430,(0,6.1,0),12).visible_camera=False; light('AREA',(6,-5,6),(1,.78,.55),110,(0,3,1.2),3).visible_camera=False
-import json; bpy.context.view_layer.update(); json.dump({k:[project(p)[:2] for p in P_] for k,P_ in SCR.items()},open(f'{OUT}/{ROOM}.json','w')); print(json.load(open(f'{OUT}/{ROOM}.json')))
+import json; bpy.context.view_layer.update(); json.dump({k:[project(p)[:2] for p in P_] for k,P_ in SCR.items()},open(f'{OUT}/{ROOM}.json','w',encoding='utf-8')); print(json.load(open(f'{OUT}/{ROOM}.json',encoding='utf-8')))
 dc=s.camera.data; dc.dof.use_dof=True; dc.dof.focus_distance=5.03 if ROOM=='tower' else 21; dc.dof.aperture_fstop=2.0 if ROOM=='tower' else 1.5
 def tree(o): return [o]+list(o.children_recursive)
 F=set(q for o in FG for q in tree(o))

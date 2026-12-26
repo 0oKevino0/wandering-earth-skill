@@ -1,0 +1,8 @@
+# 文字和例子的 HTML 不动；线框机器和地图是数据
+*.md
+*.html
+*.yml
+**/lines/*.js
+docs/
+prints/
+skills/wandering-earth-ui/references/

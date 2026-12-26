@@ -2,6 +2,7 @@
 """交付前查一遍：python check.py mysite            （--static 不开浏览器，只查文件）
 分两类报：“必须改”是坏了或者会惹麻烦的；“看一眼”是多半不像，或者读不清，由你判断。没有报错不等于好看，图还是要自己看。"""
 import argparse,html,json,os,re,sys
+for _s in(sys.stdout,sys.stderr): getattr(_s,'reconfigure',lambda **k:0)(encoding='utf-8',errors='replace')     # Windows 默认不是 UTF-8，不改这里一输出中文就报错
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 P=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); P.add_argument('dir'); P.add_argument('--page',default='index.html'); P.add_argument('--static',action='store_true'); a=P.parse_args()
 bad=[]; look=[]; D=a.dir; rd=lambda p:open(os.path.join(D,p),encoding='utf-8',errors='ignore').read()
@@ -28,7 +29,7 @@ for m in re.finditer(r'<section\b[^>]*data-room=[^>]*>',h):
 # ---- 片方的名字和标志
 for f,s in src.items():
     for m in re.finditer(r'\bUEG\b|550\s?[CW]\b|\bMOSS\b|United Earth|联合政府|小苔藓',s,re.I): look.append(f'{line(f,m.start())}：出现了电影里的专有名字“{m[0]}”。放在屏幕、标题、徽标上就换成自己的；正文介绍电影时可以留')
-if '流浪地球' in alltxt and '非官方' not in alltxt: bad.append('页面提到《流浪地球》，但没写明这是非官方同人作品，和出品方没有关系')
+if re.search('流浪地球|Wandering Earth',alltxt,re.I) and not re.search('非官方|unofficial',alltxt,re.I): bad.append('页面提到《流浪地球》，但没写明这是非官方同人作品，和出品方没有关系（英文写 unofficial fan work）')
 # ---- 一看就不像的写法
 css='\n'.join(re.findall(r'<style[^>]*>(.*?)</style>',h,re.S))+'\n'.join(s for f,s in src.items() if f.endswith('.css'))+' '.join(re.findall(r'style="([^"]*)"',h))
 for m in re.finditer(r'border-radius:\s*([^;}"]+)',css):
@@ -54,7 +55,7 @@ if not a.static:
         b=launch(p)
         for n,w,H in(('电脑',1440,900),('手机',390,844)):
             c=b.new_context(viewport={'width':w,'height':H},is_mobile=w<800,has_touch=w<800); g=c.new_page(); quiet(g,err); g.goto(url+a.page,wait_until='load'); g.wait_for_timeout(1200)
-            ids=g.evaluate('window.Film?Film.scenes.map(s=>s.id):[""]'); r=dict(big=[],small=[],low=[],tap=[],over=0)
+            ids=g.evaluate('window.Film?[...Film.scenes,...(Film.rest||[])].map(s=>s.id):[""]'); r=dict(big=[],small=[],low=[],tap=[],over=0)
             for i in ids:
                 if i: g.evaluate(f'Film.to({json.dumps(i)},.3)'); g.wait_for_timeout(500)
                 q=g.evaluate(JS); r['over']=max(r['over'],q['over']); [r[k].extend(x for x in q[k] if x not in r[k]) for k in('big','small','low','tap')]

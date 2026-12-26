@@ -1,4 +1,4 @@
-/* 影片页面的样子：画框、毛笔字卡、推镜头的层、底部一条、手机排法。配合 film.js */
+/* 影片页面的样子：画框、毛笔字卡、推镜头的层、底部一条、片子后面的正文、手机排法。配合 film.js */
 :root{color-scheme:dark;--ink:#f1ede3;--dim:#b4bab8;--mark:#e8431a;--bar:46px;--lt:0px;--lb:0px;
 --hei:"WE Hei","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--raj:"WE Raj N",var(--hei);--cn:"WE DIN",var(--hei)}
 *{box-sizing:border-box;min-width:0}html{background:#000}
@@ -31,7 +31,7 @@ h1,h2,p,dl,dd{margin:0}h1,h2{font-size:inherit;font-weight:500;line-height:0}img
 .card{position:absolute;z-index:8;left:max(5vw,20px);bottom:calc(var(--lb) + 5.5vh);padding-left:clamp(16px,1.7vw,30px);transition:opacity .35s linear;filter:drop-shadow(0 1px 9px rgba(0,0,0,.55))}
 .card::before{content:"";position:absolute;left:0;top:.6vh;bottom:.4vh;width:clamp(5px,.5vw,9px);background:var(--mark);transform-origin:50% 0}
 .card h2 .ink+.ink{margin-top:1.4vh}.card .l1{height:clamp(50px,min(11.5vh,7.2vw),140px);width:auto}.card .l2{height:clamp(34px,min(6.6vh,4vw),88px);width:auto}
-.card .en{margin-top:2vh;font-size:clamp(15px,2.25vh,25px)}.card.gone{opacity:0}
+.card .ink{max-width:28vw;object-fit:contain;object-position:0 50%}.card .en{margin-top:2vh;font-size:clamp(15px,2.25vh,25px)}.card.gone{opacity:0}
 /* 片名：大字压在画面上。.sky 是压在浅色天空上，小字用深色 */
 .ttl{position:absolute;z-index:8;left:max(4.6vw,20px);top:calc(var(--lt) + (100% - var(--lt) - var(--lb))*.13)}
 .ttl .ink{width:min(48vw,90vh)}.ttl p{margin-left:.6vw}.ttl .en{font-size:clamp(20px,3.6vh,40px);letter-spacing:.2em;margin-top:1.6vh}.ttl .cn{font-size:clamp(15px,2.3vh,26px);letter-spacing:.34em}
@@ -44,28 +44,57 @@ h1,h2,p,dl,dd{margin:0}h1,h2{font-size:inherit;font-weight:500;line-height:0}img
 .cd .en{font-size:clamp(18px,3.4vh,38px);margin-top:3vh}.cd .cn{color:var(--dim);font-size:clamp(14px,1.8vh,18px);margin-top:1vh}
 /* 黑场字卡 */
 .black{position:absolute;inset:0;transition:opacity .3s linear;z-index:3;background:#000}.black.gone{opacity:0;visibility:hidden;transition:opacity .3s linear,visibility 0s .3s}
-.black .card{left:50%;bottom:auto;top:50%;transform:translate(-50%,-56%)}.black .card .l1{height:clamp(84px,20vh,240px)}.black .card .en{font-size:clamp(18px,3.4vh,38px);letter-spacing:.16em}
+.black .card{left:50%;bottom:auto;top:50%;transform:translate(-50%,-56%)}.black .card .ink{max-width:86vw}.black .card .l1{height:clamp(84px,20vh,240px)}.black .card .en{font-size:clamp(18px,3.4vh,38px);letter-spacing:.16em}
 /* 片尾 */
 .fin{position:absolute;z-index:8;left:51%;right:max(4vw,20px);top:50%;transform:translateY(-54%)}.fin .ink{width:min(100%,82vh)}
 .fin dl{display:grid;grid-template-columns:auto 1fr;gap:.5em 1.4em;margin:5.5vh 0 0;font-size:clamp(14px,1.9vh,18px)}.fin dt{color:var(--dim);text-align:right}.fin .cn{margin-top:4.5vh;color:var(--dim);font-size:clamp(13px,1.7vh,16px);max-width:34em}
 
 /* 画面下面那一条：刻度、进度、场景、屏幕按钮 */
-#bar{position:fixed;left:0;right:0;bottom:0;height:var(--bar);z-index:30;background:#000;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,2vw);font:500 13.5px/1 var(--hei);letter-spacing:.06em}
+#bar{position:fixed;left:0;right:0;bottom:0;height:var(--bar);z-index:30;background:#000;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,2vw);font:500 13.5px/1 var(--cn);letter-spacing:.06em}
 #bar::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,#4a5150 0 1px,transparent 1px 1.25%);border-top:1px solid #333938}
 #pos{position:absolute;left:0;top:0;height:2px;width:100%;background:var(--ink);transform-origin:0 0;transform:scaleX(0)}
 #bar nav{display:flex;height:100%}#bar nav a{position:relative;display:flex;align-items:center;padding:0 15px;color:#a7aeac;height:100%}#bar nav a:first-child{margin-left:-15px}
 #bar nav a:hover{color:#fff}#bar nav a[aria-current]{color:#fff}#bar nav a[aria-current]::before{content:"";position:absolute;left:6px;top:50%;width:3px;height:14px;margin-top:-7px;background:var(--mark)}
 #ctl>div{display:none;gap:6px}#ctl>div.v{display:flex}
-#ctl button{height:28px;padding:0 13px;border:1px solid #7d8583;letter-spacing:.06em;font-size:13px;line-height:1}#ctl button:hover{border-color:#fff}
+#ctl button{height:28px;padding:0 13px;white-space:nowrap;border:1px solid #7d8583;letter-spacing:.06em;font-size:13px;line-height:1}#ctl button:hover{border-color:#fff}
+#bar nav a.go{margin-left:15px;color:var(--ink);font-weight:500}#bar nav a.go::after{content:"";position:absolute;left:0;top:50%;width:1px;height:16px;margin-top:-8px;background:#5b6361}#bar nav a.go+a.go{margin-left:0}#bar nav a.go+a.go::after,#bar nav a.go[aria-current]::after{display:none}
+.skip{position:fixed;left:16px;top:-60px;z-index:60;padding:12px 18px;background:var(--ink);color:#0b0d0d}.skip:focus{top:16px}
 #ctl button.v{background:#e9ebe8;color:#0b0d0d;border-color:#e9ebe8}#ctl .tg{margin-left:10px}#ctl .tg[aria-pressed=true]{background:#35d07f;border-color:#35d07f;color:#0b0d0d}
+
+/* 片子后面的正文：给人读、给人点的东西都放这里。不透明，从下面推上来盖住画面。左边毛笔小标题，右边内容 */
+.after{position:relative;z-index:12;background:#0b0c0c;border-top:2px solid var(--ink);padding:clamp(64px,12vh,132px) max(5vw,20px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,11fr);gap:34px clamp(32px,5vw,96px);align-items:start;font-size:17px;line-height:1.75}
+.after::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,#8b9391 0 1px,transparent 1px 1.25%)}
+.after:focus{outline:0}.after+.after{border-top-width:1px;border-color:#4a5150}.after+.after::before{display:none}.after:last-of-type{padding-bottom:calc(var(--bar) + 14vh)}
+.after>*>*+*{margin-top:clamp(36px,5.8vh,64px)}.after .txt>*+*{margin-top:1em}.after .txt .lead+*{margin-top:1.35em}
+.after .side{position:sticky;top:clamp(48px,9vh,96px)}.after .name{position:relative;padding-left:clamp(16px,1.7vw,30px)}.after .name::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:clamp(5px,.5vw,9px);background:var(--mark)}
+.after .name .ink{max-width:100%;object-fit:contain;object-position:0 50%}.after .name .l1{height:clamp(48px,5.6vw,92px);width:auto}.after .name .l2{height:clamp(32px,3.2vw,54px);width:auto}.after .name .ink+.ink{margin-top:10px}.after .name .en{margin-top:16px;font-size:clamp(15px,1.25vw,19px);color:var(--dim)}
+.after a:not(.do){color:var(--ink);text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:5px}.after a:not(.do):hover{text-decoration-color:currentColor}
+.after .txt{max-width:40em}.after .lead{font-size:clamp(21px,1.75vw,28px);line-height:1.55;max-width:30em}.after small{font-size:14.5px;line-height:1.7;color:var(--dim);display:block}
+/* 图上编号，和清单里的编号对得上：<figure class="keyed"><img …><b style="left:40%;top:20%">1</b></figure>，清单里写 <td><b>1</b>名称</td> */
+.keyed{position:relative;width:fit-content}.keyed b,.list td b{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border:1.5px solid var(--ink);background:#0b0c0c;font:600 15px/1 var(--raj);color:var(--ink)}.keyed b{position:absolute;transform:translate(-50%,-50%)}.list td b{margin-right:12px;vertical-align:2px}
+/* 几个关键事实：亮线一条压一格，数字大 */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:28px clamp(18px,2vw,32px)}.facts>div{border-top:2px solid var(--ink);padding-top:11px}
+.facts dt{font-size:14.5px;line-height:1.5;color:var(--dim)}.facts dd{font:600 clamp(24px,2.15vw,34px)/1.2 var(--raj);margin-top:4px}.facts dd+dd{font:500 15.5px/1.6 var(--cn);color:var(--dim);margin-top:7px}
+/* 清单：和屏幕里的表同一套，灰表头、细横线；行高放大，手机上一行拆成一块 */
+.list{width:100%;border-collapse:collapse}.list th{background:#8f9392;color:#101212;font:600 14.5px/30px var(--raj);letter-spacing:.03em;text-align:left;padding:0 14px}.list td{padding:17px 14px 18px;border-bottom:1px solid #3c4443;vertical-align:top;line-height:1.6}
+.list td:first-child{font:600 21px/1.35 var(--raj);width:27%}.list td:last-child:not(:first-child){font:600 17px/1.6 var(--raj);text-align:right;white-space:nowrap}.list th:last-child:not(:first-child){text-align:right}.list .off td{color:#8d9593}
+/* 一件要做的事，一个实心按钮；旁边的只是带下划线的字 */
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:18px 30px}.do{display:inline-flex;align-items:center;min-height:56px;padding:4px 30px 2px;background:var(--mark);color:#120604;font:600 20px/1.2 var(--raj);letter-spacing:.03em}.do:hover{background:#ff6238}.do:focus-visible{outline-offset:4px}
+/* 一问一答 */
+.ask details{border-bottom:1px solid #3c4443}.ask details:first-child{border-top:2px solid var(--ink)}.ask summary{display:flex;justify-content:space-between;gap:20px;padding:17px 0;cursor:pointer;list-style:none;font:600 20px/1.4 var(--raj)}.ask summary::-webkit-details-marker{display:none}
+.ask summary::after{content:"";flex:none;width:15px;height:15px;margin-top:7px;background:linear-gradient(var(--ink),var(--ink)) 50% 50%/100% 2px no-repeat,linear-gradient(var(--ink),var(--ink)) 50% 50%/2px 100% no-repeat}.ask [open] summary::after{background-size:100% 2px,0 0}.ask details>:not(summary){padding-bottom:22px;max-width:40em}
+.after figure{margin-left:0;margin-right:0;margin-bottom:0}.after figure img{max-width:100%;height:auto}.after figcaption{margin-top:10px;font-size:14.5px;color:var(--dim)}
 
 @media(max-width:859px){
 :root{--bar:50px}
 #bar{padding:0 6px;justify-content:center}#bar nav{width:100%;justify-content:space-between}#bar nav a{padding:0 4px;font-size:12.5px;letter-spacing:0}#bar nav a:first-child{margin:0}#bar nav a[aria-current]::before{left:50%;top:auto;bottom:9px;width:14px;height:3px;margin:0 0 0 -7px}
-#ctl{position:absolute;left:0;right:0;bottom:100%}#ctl>div{justify-content:center;padding:10px 12px;background:#000}#ctl button{height:44px;padding:0 12px;font-size:14px}#ctl .tg{margin-left:0}
+#bar nav a.go{margin-left:4px;padding-left:10px}
+.after{display:block;font-size:16.5px;padding-top:56px;padding-bottom:64px}.after>*+*{margin-top:38px}.after .side{position:relative;top:0}.after .name .l1{height:min(9.5vh,62px)}.after .name .l2{height:min(6.5vh,42px)}.keyed{margin-inline:auto!important}.keyed img{max-height:46vh;width:auto}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.list,.list tbody,.list tr,.list td{display:block;width:auto}.list tbody{border-top:2px solid var(--ink)}.list tr{padding:15px 0 16px;border-bottom:1px solid #3c4443}.list td,.list td:first-child{padding:0;border:0;width:auto}.list td+td{margin-top:5px}.list td:last-child:not(:first-child){text-align:left;color:var(--dim)}.do{width:100%;justify-content:center}
+#ctl{position:absolute;left:0;right:0;bottom:100%}#ctl>div{justify-content:safe center;padding:10px 12px;background:#000;overflow-x:auto;scrollbar-width:none}#ctl button{flex:none;height:44px;padding:0 11px;font-size:14px;letter-spacing:.02em}#ctl .tg{margin-left:0}
 .ttl{left:20px;right:20px;top:calc(var(--lt) - 10.5vh)}.ttl .ink{width:100%}.ttl .en{font-size:21px;letter-spacing:.16em}.ttl .cn{font-size:16px;letter-spacing:.2em}
 .ttl.short{top:calc(var(--lt) - 17vh)}.ttl.short .ink{width:78vw}.ttl.short .en{font-size:19px;letter-spacing:.14em;margin-top:.4vh}
-.card{bottom:auto;top:calc(var(--lt) - 22.5vh);filter:none}.card .l1{height:min(9vh,20vw)}.card .l2{height:min(5.6vh,12.6vw)}.card .en{margin-top:1.2vh;font-size:15px}
+.card{bottom:auto;top:calc(var(--lt) - 22.5vh);filter:none}.card .ink{max-width:calc(100vw - 58px)}.card .l1{height:min(9vh,20vw)}.card .l2{height:min(5.6vh,12.6vw)}.card .en{margin-top:1.2vh;font-size:15px}
 .shot::after{display:none}
 .cd{top:calc(var(--lt) - 17vh);right:20px;transform:none}.pic img{object-position:var(--pos-s,var(--pos,50% 50%))}.cd .row{flex-wrap:wrap}.cd .l1{height:min(9.5vh,21vw)}.cd .l2{height:min(9vh,20vw);margin-right:40%}[data-days]{margin:1.2vh 8px 0 0}[data-days] img{height:min(22vh,43vw)}.cd .l3{height:min(11vh,24vw);margin-top:5vh}.cd .en{font-size:19px;margin-top:2.4vh}
 .black .card{width:max-content;top:50%}.black .card .l1{height:min(11.5vh,22vw)}

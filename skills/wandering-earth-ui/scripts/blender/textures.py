@@ -3,6 +3,8 @@
 地球四张来自 npm 包 three-globe（MIT，影像出自 NASA 的公有领域图）；月球两张由 moon_tex.py 当场生成。
 下不来就手动装：npm pack three-globe，解开后把 example/img/ 里的四个文件放进 tex/，再跑一次本脚本。"""
 import io,os,sys,subprocess,tarfile,urllib.request
+for _s in(sys.stdout,sys.stderr): getattr(_s,'reconfigure',lambda **k:0)(encoding='utf-8',errors='replace')     # Windows 默认不是 UTF-8，不改这里一输出中文就报错
+if {'-h','--help'}&set(sys.argv): print(__doc__); sys.exit()
 D=sys.argv[1] if len(sys.argv)>1 else 'tex'; os.makedirs(D,exist_ok=True); HERE=os.path.dirname(os.path.abspath(__file__))
 NEED=['earth-blue-marble.jpg','earth-night.jpg','earth-topology.png','earth-water.png']; miss=[f for f in NEED if not os.path.exists(os.path.join(D,f))]
 if miss:

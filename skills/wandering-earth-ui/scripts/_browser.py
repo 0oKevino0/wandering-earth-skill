@@ -2,9 +2,12 @@
 import os,shutil,threading,functools,http.server,socketserver
 ARGS=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']      # 没有显卡也能画 WebGL
 def launch(p):
-    exe=os.environ.get('CHROME') or next((q for q in(shutil.which(n) for n in('google-chrome','google-chrome-stable','chromium','chromium-browser','chrome')) if q),None)
-    try: return p.chromium.launch(executable_path=exe,args=ARGS) if exe else p.chromium.launch(args=ARGS)
-    except Exception as e: raise SystemExit(f'打不开浏览器：{e}\n装一个：python -m playwright install chromium，或者用环境变量 CHROME 指到已有的 Chrome。')
+    """依次试：环境变量 CHROME 指的那个、命令行里的 Chrome、装好的 Chrome、装好的 Edge、Playwright 自带的"""
+    exe=os.environ.get('CHROME') or next((q for q in(shutil.which(n) for n in('google-chrome','google-chrome-stable','chromium','chromium-browser','chrome')) if q),None); why=''
+    for k in([dict(executable_path=exe)] if exe else [])+[dict(channel='chrome'),dict(channel='msedge'),{}]:
+        try: return p.chromium.launch(args=ARGS,**k)
+        except Exception as e: why=why or str(e).strip().split('\n')[0]
+    raise SystemExit(f'打不开浏览器：{why}\n装一个：python -m playwright install chromium，或者用环境变量 CHROME 指到已有的 Chrome 或 Edge。')
 class _Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
 def serve(folder):

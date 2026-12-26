@@ -1,5 +1,6 @@
 """Blender 场景的公用工具：渲染设置、材质、方块、旋转体、灯、相机、噪声、读 EXR。需要 pip install bpy numpy opencv-python-headless OpenEXR"""
 import bpy, math, os, sys, json, random, tempfile, numpy as np, addon_utils, time
+for _s in(sys.stdout,sys.stderr): getattr(_s,'reconfigure',lambda **k:0)(encoding='utf-8',errors='replace')     # Windows 默认不是 UTF-8，不改这里一输出中文就报错
 from mathutils import Vector
 R=random.Random(7); HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.environ.get('WE_OUT','render'); TEX=os.environ.get('WE_TEX','tex'); TMP=tempfile.gettempdir(); os.makedirs(OUT,exist_ok=True)
 def ttf(name):
@@ -107,6 +108,43 @@ def grid(x,y,z,m,name='g'):
     d.loops.add(f.size); d.loops.foreach_set('vertex_index',f.ravel().astype('i')); d.polygons.add(len(f)); d.polygons.foreach_set('loop_start',(np.arange(len(f))*4).astype('i'))
     d.update(calc_edges=True); d.validate(); d.polygons.foreach_set('use_smooth',np.ones(len(f),bool)); d.materials.append(m)
     o=bpy.data.objects.new(name,d); bpy.context.scene.collection.objects.link(o); return o
+def imr(p,f=1): import cv2; return cv2.imdecode(np.fromfile(p,'u1'),f)               # OpenCV 自己读写文件，在 Windows 上碰到中文路径会失败
+def imw(p,x,q=()): import cv2; cv2.imencode(os.path.splitext(p)[1],x,list(q))[1].tofile(p)
+def hero(spec,at,high,turn,mats,seed=5,lamps=None):
+    """把自己搭的线框机器放大成巨物。spec 写 文件.py:函数（wire_model 的写法），at 是落地点，high 是高度，turn 是绕竖轴转几度。
+    颜色跟着 m.paint() 走；大面上自动加楼板线、竖肋和小箱体，不然一放大就是一块光板，看不出有多大。
+    lamps=(暖灯, 冷灯, 红灯) 三个 Boxes，夜景用：楼板线上开窗，最高处挂航空灯。返回占地半径"""
+    import importlib.util; from mathutils import Matrix
+    sys.path.insert(0,os.path.join(HERE,'..')); path,fn=os.path.abspath(spec.rsplit(':',1)[0]),spec.rsplit(':',1)[1]; q=importlib.util.spec_from_file_location('hero_model',path); o=importlib.util.module_from_spec(q); q.loader.exec_module(o); m=getattr(o,fn)()
+    V=np.array(m.v,float); k=high/np.ptp(V[:,2]); mid=(V[:,:2].max(0)+V[:,:2].min(0))/2; c,s=math.cos(math.radians(turn)),math.sin(math.radians(turn)); z0=V[:,2].min(); r=random.Random(seed)
+    to=lambda A:(lambda X:np.stack([at[0]+k*(X[:,0]*c-X[:,1]*s),at[1]+k*(X[:,0]*s+X[:,1]*c),at[2]+k*(X[:,2]-z0)],1))(np.array(A,float).reshape(-1,3)-np.array([*mid,0])); P=to(V)
+    for n in sorted(set(m.fm)):
+        fs=[f for f,g in zip(m.f,m.fm) if g==n]; use=sorted({i for f in fs for i in f}); ix={v:i for i,v in enumerate(use)}; mesh('hero-'+n,P[use],[[ix[i] for i in f] for f in fs],mats.get(n,mats['steel']))
+    B={n:Boxes() for n in('steel','dark','rust','white')}
+    if m.e:
+        E=to([p for e in m.e for p in e]).reshape(-1,2,3); t=max(7,.30*k)
+        for a,b in E: d=Vector(b-a); B['steel'].add((0,0,0),(t,t,d.length),0,1,Matrix.Translation(Vector((a+b)/2))@d.to_track_quat('Z','Y').to_matrix().to_4x4()) if d.length>1 else None
+    for f in m.f:
+        if len(f)!=4: continue
+        p=P[list(f)]; n=np.cross(p[1]-p[0],p[2]-p[0]); L=np.linalg.norm(n)
+        if L<3600: continue
+        n/=L; wall=abs(n[2])<.6; v=np.array([0,0,1.])-n*n[2] if wall else (p[1]-p[0]); v/=np.linalg.norm(v); u=np.cross(v,n); o=p.mean(0); a,b=(p-o)@u,(p-o)@v; w,h=np.ptp(a),np.ptp(b); M_=Matrix(((u[0],n[0],v[0],o[0]),(u[1],n[1],v[1],o[1]),(u[2],n[2],v[2],o[2]),(0,0,0,1)))     # 方块的 x 沿面横着，y 朝外，z 沿面往上
+        if w<40 or h<40: continue
+        for j in range(1,int(h/58)): B['dark'].add((0,3,-h/2+j*h/int(h/58)),(w*.985,10,5),0,1,M_)
+        for j in range(1,int(w/92)): B['steel'].add((-w/2+j*w/int(w/92),5,0),(7,14,h*.985),0,1,M_)
+        if lamps and wall and n[1]<.3:         # 夜里亮着的窗，挂在楼板线下面；背着镜头的面不用放
+            rows=max(1,int(h/58))
+            for _ in range(int(min(150,w*h/3400))): j=r.randrange(rows); lamps[r.random()>.72].add((r.uniform(-w*.48,w*.48),9,-h/2+(j+.62)*h/rows),(r.uniform(4,13),5,4.2),0,1,M_)
+        for _ in range(int(min(260,w*h/5200))):
+            bw,bh,bd=r.uniform(8,min(58,w*.5)),r.uniform(6,min(34,h*.5)),r.uniform(6,30); B[r.choices(('steel','dark','rust','white'),(56,26,7,11))[0]].add((r.uniform(-w/2+bw/2,w/2-bw/2),bd/2,r.uniform(-h/2+bh/2,h/2-bh/2)),(bw,bd,bh),0,1,M_)
+    for n,b in B.items():
+        if b.v: b.make('hero-bits-'+n,mats[n])
+    if lamps:                                  # 每个高出周围的角上一盏红灯
+        top=P[P[:,2]>at[2]+high*.42]; seen=[]
+        for q in top[np.argsort(-top[:,2])]:
+            if all(np.linalg.norm(q-o)>high*.13 for o in seen): seen.append(q); lamps[2].add((q[0],q[1],q[2]+12),(15,15,15))
+            if len(seen)>9: break
+    return float(np.linalg.norm(P[:,:2]-np.array(at[:2]),axis=1).max())
 def readexr(p):
     import OpenEXR; f=OpenEXR.File(p); out={}
     for q in f.parts:

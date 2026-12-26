@@ -73,7 +73,7 @@ if mode=='end':
     import cv2
     o=earth(10,.85,ice=.10,lights=.0,bump=.03); cam=Vector((6.2,-25.5,7.4)); turn(o,104,33,cam); at=atmo(10,st=1.2,th=.03)
     c_=camera(cam,(0,0,.3),25); c_.data.shift_x=.31; bpy.context.view_layer.update(); Q=o.rotation_quaternion.to_matrix()
-    water=cv2.imread(os.path.join(TEX,'earth-water.png'),0); wh,ww=water.shape; rs=np.random.RandomState(5); V=[];F=[];HV=[];HF=[]; cnt=0; N=15000
+    water=imr(os.path.join(TEX,'earth-water.png'),0); wh,ww=water.shape; rs=np.random.RandomState(5); V=[];F=[];HV=[];HF=[]; cnt=0; N=15000
     i=np.arange(N)+.5; ph=np.arccos(1-2*i/N); th=np.pi*(1+5**.5)*i; D=np.stack([np.cos(th)*np.sin(ph),np.sin(th)*np.sin(ph),np.cos(ph)],1)+rs.normal(0,.004,(N,3)); D/=np.linalg.norm(D,axis=1)[:,None]; den=fbm(D[:,0]*4+5,D[:,2]*4+D[:,1]*3+5,4,8)
     for d,q in zip(D,den):
         lat=math.asin(d[2]); lon=math.atan2(d[1],d[0]); u_=(lon/(2*math.pi)+.5)%1; v_=.5-lat/math.pi

@@ -30,7 +30,9 @@ python scripts/wire_model.py shoot mysite/lines/drill.js -o mysite/lines/drill-w
 python scripts/wire_model.py shoot mysite/lines/drill.js -o mysite/lines/drill-r.webp --size 760x400 --view side --red    # 坏了用的红图
 ```
 
-方法：`box` 方块（可以收分），`rev` 旋转体，`prism` 把一个轮廓拉出厚度，`ring` 圆环，`line` 单根线，`path` 折线。现成的例子：`assets/single/lines/crane.py` 塔吊，`assets/tunnel/lines/tbm.py` 盾构机，都是三十行上下。
+方法：`box` 方块（可以收分），`rev` 旋转体，`prism` 把一个轮廓拉出厚度，`ring` 圆环，`line` 单根线，`path` 折线。现成的`assets/single/lines/crane.py` 塔吊，`assets/tunnel/lines/tbm.py` 盾构机，`assets/club/mule.py` 四轮机器人，带上漆和两种姿势，都不长。
+
+方法里还有一个 `paint`：`m.paint('orange')` 之后搭的面都是橙漆，可选 `steel` `dark` `white` `orange` `rust` `concrete`。线框里看不出来，把机器放进大景渲染时才用到（`render.py --hero`，见 `scenes.md`），搭的时候顺手写上，一个模型就能用两次。
 
 **搭的次序。**
 
@@ -41,6 +43,15 @@ python scripts/wire_model.py shoot mysite/lines/drill.js -o mysite/lines/drill-r
 线太少像玩具，太多糊成一团灰。例子里的塔吊两千条线，发动机三万条，都在合适的范围里；设备卡里的小图只有一百多像素宽，十几行的小机器就够，比如 `assets/tunnel/lines/pump.py`。
 
 机器自己设计。找现实里的同类（施工升降机、盾构机、火箭的一级、港口的岸桥），把它放大、重复、加粗。不描电影里出现过的任何一台。
+
+**同一台机器的两种姿势。** 升降架升起来、舱门打开，只差一个参数：再写一个函数，build 的时候给一样的 `--scale` 和 `--mid`，两个模型就在同一把尺子上。屏幕的状态变了，`wire.model` 换个名字，引擎会自己换过去。`assets/club/` 里的升降架就是这样从 92 厘米升到 150 的：
+
+```bash
+python scripts/wire_model.py build mule.py:mule   -o mysite/lines/mule.js   --scale .0107 --mid 82
+python scripts/wire_model.py build mule.py:raised -o mysite/lines/raised.js --scale .0107 --mid 82
+```
+
+`--scale` 是一个单位缩成多少，取 0.95 除以最远那个点到转轴正中的距离；`--mid` 是放在画布正中的高度。正交镜头下，画布高 h、机器 1 个单位在屏上高 `h / 2 / (dist · tan(fov / 2)) · scale`，旁边就能画一把真的尺子。
 
 ## 放进屏幕
 

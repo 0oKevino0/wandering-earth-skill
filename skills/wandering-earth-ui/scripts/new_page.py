@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """开一个新页面：把零件、图、字体和一个例子放进同一个文件夹，双击 index.html 或用本地服务器就能看。
 
-  python new_page.py mysite --from single        # single 一间房加一块屏（从这里改起）；tunnel 大厅加两块屏；film 完整影片；tool 真正拿来用的软件界面
+  python new_page.py mysite --from single        # single 一间房加一块屏（从这里改起）；tunnel 大厅加两块屏；film 完整影片；club 三场戏加正文，英文，机器人社招新；tool 真正拿来用的软件界面
   python new_page.py --subset mysite             # 文字写完以后：中文字体切到只剩用到的字（570 KB → 几十 KB）
   python new_page.py --prune mysite              # 交付之前：删掉没用到的图和字
   python new_page.py --inline mysite -o page.html  # 打成一个独立的 html（只能交一个文件时用）"""
 import argparse,os,re,shutil,sys,base64,mimetypes,json,subprocess
+for _s in(sys.stdout,sys.stderr): getattr(_s,'reconfigure',lambda **k:0)(encoding='utf-8',errors='replace')     # Windows 默认不是 UTF-8，不改这里一输出中文就报错
 HERE=os.path.dirname(os.path.abspath(__file__)); A=os.path.join(HERE,'..','assets')
 def cp(src,dst):
     """只复制内容，不复制权限：skill 文件夹可能是只读的，复制出来的要能改"""
@@ -29,7 +30,10 @@ def used(d):
             rel=os.path.relpath(g,base).replace(os.sep,'/') if base else g
             if re.search(r'(?<![\w-])'+re.escape(g)+r'(?![\w-])',s) or f.endswith('.css') and rel in s: keep.add(g); todo.append(g)
     for pre in re.findall(r'data-days="([^"]+)"',txt): keep|={g for g in al if g.startswith(pre)}
-    for k in re.findall(r"lines/\$\{[^}]+\}-\$\{[^}]+\}",txt): keep|={g for g in al if g.startswith('lines/') and re.search(r'-(w|r)\.webp$',g)}
+    pic=[g for g in al if g.startswith(('ink/','lines/','plates/')) and g.endswith(('.webp','.png','.jpg'))]
+    for t in re.findall(r'(?:ink|lines|plates)/[\w./-]*\$\{[^`]*?(?=[`])',txt): keep|={g for g in pic if re.fullmatch(r'[\w-]+'.join(map(re.escape,re.split(r'\$\{[^}]*\}',t))),g)}      # 模板字符串拼的路径：`lines/${名字}-w.webp`
+    glued={m[1] for m in re.finditer(r"""['"`](ink|lines|plates)/[\w-]*['"`]\s*\+""",txt)}; word=set(re.findall(r"""['"]([\w-]{3,})['"]""",txt)) if glued else ()      # 用加号拼的认不出路径，名字作为一个词出现过就留着
+    keep|={g for g in pic if g.split('/')[0] in glued and re.sub(r'(-top)?-[wr]$','',os.path.splitext(os.path.basename(g))[0]) in word}
     names=set(re.findall(r'data-room="([\w-]+)"',txt)); p=os.path.join(d,'plates/plates.js')
     if names and os.path.exists(p):
         ps=open(p,encoding='utf-8').read(); drop=set()
@@ -54,10 +58,11 @@ def inline(d,out):
     img={p:uri(p) for p in sorted(k) if p.endswith(('.webp','.png','.jpg'))}
     js=lambda m:'<script>'+open(os.path.join(d,m[1]),encoding='utf-8').read().replace('</script','<\\/script')+'</script>'
     h=re.sub(r'<script src="([^"]+)"></script>',js,h); h=re.sub(r'(?<!data-)src="((?:plates|ink|lines)/[^"]+)"',lambda m:f'src="{img[m[1]]}"' if m[1] in img else m[0],h)
-    bf='kit/fonts/zhi-mang-xing.woff2'; h=h.replace(bf,uri(bf)) if bf in k and bf in h else h                 # 用了 brush.js 的页面，字体也带上
+    for bf in('kit/fonts/zhi-mang-xing.woff2','kit/fonts/protest-revolution.woff2'):                          # 用了 brush.js 的页面，字体也带上
+        if bf in k and bf in h: h=h.replace(bf,uri(bf))
     h=h.replace('</head>','<script>window.ASSETS='+json.dumps(img)+'</script></head>',1); os.makedirs(os.path.dirname(os.path.abspath(out)),exist_ok=True); open(out,'w',encoding='utf-8').write(h); print(out,len(h.encode())//1024,'KB')
 def subset(d):
     fs=[f for f in files(d) if f.endswith('.html') or f.endswith('.js') and not f.startswith(('plates/','lines/'))]; subprocess.check_call([sys.executable,os.path.join(HERE,'subset_font.py'),'--out',os.path.join(d,'kit/fonts/hei-500.woff2')]+[os.path.join(d,f) for f in fs])
 if __name__=='__main__':
-    P=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); P.add_argument('dir'); P.add_argument('--from',dest='src',choices=('single','tunnel','film','tool'),default='single'); P.add_argument('--prune',action='store_true'); P.add_argument('--inline',action='store_true'); P.add_argument('--subset',action='store_true'); P.add_argument('-o','--out',default='page.html'); a=P.parse_args()
+    P=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); P.add_argument('dir'); P.add_argument('--from',dest='src',choices=('single','tunnel','film','club','tool'),default='single'); P.add_argument('--prune',action='store_true'); P.add_argument('--inline',action='store_true'); P.add_argument('--subset',action='store_true'); P.add_argument('-o','--out',default='page.html'); a=P.parse_args()
     prune(a.dir) if a.prune else inline(a.dir,a.out) if a.inline else subset(a.dir) if a.subset else new(a.dir,a.src)

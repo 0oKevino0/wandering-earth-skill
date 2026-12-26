@@ -5,6 +5,7 @@
   --nozzle .4 --layer .2 --bed 180 180 180 --bridge 22
 结论三种：「过」；「看一下」列出位置，自己判断；「不行」先改再打。查完再用 slice_print.py 真切一遍，两个都过才算数。"""
 import argparse,glob,json,math,os,sys
+for _s in(sys.stdout,sys.stderr): getattr(_s,'reconfigure',lambda **k:0)(encoding='utf-8',errors='replace')     # Windows 默认不是 UTF-8，不改这里一输出中文就报错
 import numpy as np
 from manifold3d import Manifold,CrossSection as CS,Mesh,JoinType,Error
 def load(path):
