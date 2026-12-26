@@ -30,7 +30,7 @@ python scripts/wire_model.py shoot mysite/lines/drill.js -o mysite/lines/drill-w
 python scripts/wire_model.py shoot mysite/lines/drill.js -o mysite/lines/drill-r.webp --size 760x400 --view side --red    # 坏了用的红图
 ```
 
-方法：`box` 方块（可以收分），`rev` 旋转体，`prism` 把一个轮廓拉出厚度，`ring` 圆环，`line` 单根线，`path` 折线。现成的`assets/single/lines/crane.py` 塔吊，`assets/tunnel/lines/tbm.py` 盾构机，`assets/club/mule.py` 四轮机器人，带上漆和两种姿势，都不长。
+方法：`box` 方块（可以收分），`rev` 旋转体，`prism` 把一个轮廓拉出厚度，`ring` 圆环，`line` 单根线，`path` 折线。现成的例子：`assets/single/lines/crane.py` 塔吊，`assets/tunnel/lines/tbm.py` 盾构机，`assets/club/mule.py` 四轮机器人，带上漆和两种姿势，都不长。
 
 方法里还有一个 `paint`：`m.paint('orange')` 之后搭的面都是橙漆，可选 `steel` `dark` `white` `orange` `rust` `concrete`。线框里看不出来，把机器放进大景渲染时才用到（`render.py --hero`，见 `scenes.md`），搭的时候顺手写上，一个模型就能用两次。
 

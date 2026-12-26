@@ -89,7 +89,7 @@ python scripts/blender/render.py day   --hero mysite/crane.py:crane -o mysite/pl
 python scripts/blender/render.py tower --hero mysite/crane.py:crane --screens screens --uniform "NORTH PORT|LIFT CREW" -o mysite/plates
 ```
 
-一只四十厘米的学校机器人这样放大以后，照样撑得起一部片子，`assets/club/` 就是。读 `scenes.md`。
+一台半人高的学校机器人这样放大以后，照样撑得起一部片子，`assets/club/` 就是。读 `scenes.md`。
 
 **7. 接起来。** 改 `mysite/index.html`：场景的次序、字卡、每场停多久。明暗要交替。时间表读 `motion.md`。有要读、要点的内容，写成 `<section class="after">` 接在片子后面，不要塞进画面里，写法在 `page.md`。
 
