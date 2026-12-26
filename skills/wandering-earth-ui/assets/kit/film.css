@@ -653,9 +653,14 @@ a {
   position: absolute;
   transform: translate(-50%, -50%);
 }
-.list td b {
-  margin-right: 12px;
-  vertical-align: 2px;
+.list td:has(> b) {
+  position: relative;
+  padding-left: 54px;
+}
+.list td > b {
+  position: absolute;
+  left: 14px;
+  top: 17px;
 }
 /* 几个关键事实：亮线一条压一格，数字大 */
 .facts {
@@ -878,6 +883,13 @@ a {
     padding: 0;
     border: 0;
     width: auto;
+  }
+  .list td:first-child:has(> b) {
+    padding-left: 38px;
+  }
+  .list td > b {
+    left: 0;
+    top: 0;
   }
   .list td + td {
     margin-top: 5px;
