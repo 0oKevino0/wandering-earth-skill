@@ -5,6 +5,7 @@ Build the examples into one static site: the English robotics-club page at the r
   python tools/build_demo.py site
   python tools/build_demo.py site --url https://someone.github.io/wandering-earth-skill --repo https://github.com/someone/wandering-earth-skill
 本地看：python -m http.server -d site"""
+
 import argparse
 import html
 import os
@@ -17,9 +18,21 @@ for _s in (sys.stdout, sys.stderr):
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NEW = os.path.join(ROOT, 'skills', 'wandering-earth-ui', 'scripts', 'new_page.py')
 PAGES = {  # 文件夹: (哪个例子, 标题, 一句话)
-    '': ('club', 'Build it: a page in the style of The Wandering Earth 2', 'Scroll from a construction yard into a live screen. Made with an open-source skill for AI assistants. Unofficial fan project.'),
-    'film': ('film', '移山工坊：流浪地球风格的滚动影片', '七场戏，滚着看。用一个开源的 AI 设计 skill 做的，非官方同人作品。'),
-    'tool': ('tool', '调度台：流浪地球风格的软件界面', '真正能操作的例子。用一个开源的 AI 设计 skill 做的，非官方同人作品。'),
+    '': (
+        'club',
+        'Build it: a page in the style of The Wandering Earth 2',
+        'Scroll from a construction yard into a live screen. Made with an open-source skill for AI assistants. Unofficial fan project.',
+    ),
+    'film': (
+        'film',
+        '移山工坊：流浪地球风格的滚动影片',
+        '七场戏，滚着看。用一个开源的 AI 设计 skill 做的，非官方同人作品。',
+    ),
+    'tool': (
+        'tool',
+        '调度台：流浪地球风格的软件界面',
+        '真正能操作的例子。用一个开源的 AI 设计 skill 做的，非官方同人作品。',
+    ),
 }
 
 
@@ -35,11 +48,15 @@ def head(title, text, url, folder):
 
 def about(repo):
     """首页最后加一块：这一页是怎么来的，另外两个例子在哪"""
-    get = f'<p class="acts"><a class="do" href="{html.escape(repo, quote=True)}">Get the skill on GitHub</a><span>MIT code, free pictures for non-commercial use</span></p>' if repo else ''
+    get = (
+        f'<p class="acts"><a class="do" href="{html.escape(repo, quote=True)}">Get the skill on GitHub</a><span>code under MIT, pictures free for non-commercial use</span></p>'
+        if repo
+        else ''
+    )
     return f'''<section class="after" id="about" data-nav="About">
   <header class="name"><p class="en">ABOUT THIS PAGE</p></header>
   <div>
-    <div class="txt"><p class="lead">The club is invented. The page is what the skill makes when you ask for one.</p>
+    <div class="txt"><p class="lead">The club is invented. An AI assistant made the page by following the skill, looking at it and correcting it over several rounds.</p>
     <p>One small model of the robot was built from boxes. It turns on the screens as a wireframe, and stands in the yard as a machine taller than a mountain. Two more examples, in Chinese: <a href="film/">a seven-scene film</a> and <a href="tool/">a dispatch desk you can operate</a>.</p></div>
     {get}
   </div>
