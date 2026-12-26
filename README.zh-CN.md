@@ -76,11 +76,11 @@ npx skills add 0oKevino0/wandering-earth-skill
 ```bash
 cd skills/wandering-earth-ui
 pip install numpy opencv-python-headless pillow fonttools brotli playwright "manifold3d>=4"
-python scripts/new_page.py ../../mysite --from single          # 开一页，再改成自己的
-python scripts/brush.py 北港 -o title.webp --role title         # 写毛笔字，英文也行
-python scripts/blender/render.py day --draft --hero assets/club/mule.py:mule -o plates     # 把一台机器放大成巨物，要先 pip install bpy OpenEXR
-python assets/print/caddy.py -o caddy --number T-08            # 换个编号，重新生成一套 STL
-python scripts/print/inspect_print.py caddy                    # 查能不能打
+python scripts/new_page.py ../../mysite --from single                  # 开一页，再改成自己的
+python scripts/brush.py 北港 -o ../../mysite/ink/title.webp --role title  # 写毛笔字，英文也行
+python scripts/blender/render.py day --draft --hero assets/club/mule.py:mule -o ../../mysite/plates     # 把一台机器放大成巨物，要先 pip install bpy OpenEXR
+python assets/print/caddy.py -o ../../caddy --number T-08               # 换个编号，重新生成一套 STL
+python scripts/print/inspect_print.py ../../caddy                       # 查能不能打
 ```
 
 每个脚本加 `-h` 看用法。渲实景图和产品图要 `bpy` 和 `OpenEXR`，切片要装 PrusaSlicer。想知道在自己电脑上能不能跑，在最外层运行 `python tests/smoke.py`；同一套自检已经设成每次改动在 Windows、macOS、Linux 上各跑一遍。

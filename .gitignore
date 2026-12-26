@@ -4,9 +4,15 @@ __pycache__/
 Thumbs.db
 node_modules/
 # 渲染的中间文件和下载的贴图 / render scratch and downloaded textures
-/render/
-/tex/
+render/
+tex/
 *.exr
 # 切片结果只对你的机器有用 / sliced files are for one printer only
 *.gcode
 *.3mf
+# 照着首页的命令做出来的东西 / what the commands in the README write
+/mysite/
+/caddy/
+/lamp/
+/site/
+/smoke/

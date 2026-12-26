@@ -73,10 +73,10 @@ The lamp needs power: 5 V USB only. Have someone who knows electrics look it ove
 ```bash
 cd skills/wandering-earth-ui
 pip install numpy opencv-python-headless pillow fonttools brotli playwright "manifold3d>=4"
-python scripts/new_page.py ../../mysite --from club                          # start from the page in the recording
-python scripts/brush.py "HOLD FAST" -o title.webp --role title               # write a title with the brush
-python scripts/blender/render.py day --draft --hero assets/club/mule.py:mule -o plates   # needs: pip install bpy OpenEXR
-python assets/print/caddy.py -o caddy --number T-08                          # rebuild the STL set with another number
+python scripts/new_page.py ../../mysite --from club                             # start from the page in the recording
+python scripts/brush.py "HOLD FAST" -o ../../mysite/ink/title.webp --role title  # write a title with the brush
+python scripts/blender/render.py day --draft --hero assets/club/mule.py:mule -o ../../mysite/plates   # needs: pip install bpy OpenEXR
+python assets/print/caddy.py -o ../../caddy --number T-08                       # rebuild the STL set with another number
 ```
 
 Add `-h` to any script for its options. Slicing needs PrusaSlicer. To see whether everything runs on your machine, use `python tests/smoke.py` from the top folder; the same test is set up to run on Windows, macOS and Linux for every change.
