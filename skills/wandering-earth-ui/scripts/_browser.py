@@ -39,11 +39,14 @@ class _Q(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class _S(socketserver.ThreadingTCPServer):
+    daemon_threads = True
+    request_queue_size = 128  # 默认只排 5 个连接。图一多，Windows 排不下就直接拒绝
+
+
 def serve(folder):
     """返回 (网址, 关闭函数)"""
-    h = functools.partial(_Q, directory=os.path.abspath(folder))
-    t = socketserver.ThreadingTCPServer(('127.0.0.1', 0), h)
-    t.daemon_threads = True
+    t = _S(('127.0.0.1', 0), functools.partial(_Q, directory=os.path.abspath(folder)))
     threading.Thread(target=t.serve_forever, daemon=True).start()
     return f'http://127.0.0.1:{t.server_address[1]}/', t.shutdown
 

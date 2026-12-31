@@ -41,7 +41,10 @@
     "makes_line": "PAGES, SCREENS, OBJECTS",
     "makes": [
       ["Pages", "Shots that push from a room into a monitor, then ordinary text, a list and one button."],
-      ["Lettering", "Big words in Chinese and English that look like one hand wrote them. The English alphabet was written for this project, stroke by stroke."],
+      [
+        "Lettering",
+        "Big words in Chinese and English that look like one hand wrote them. The English alphabet was written for this project, stroke by stroke."
+      ],
       ["Screens", "Dense control-room boards with one thing going wrong on each. Every number follows from one short list of facts."],
       ["Software", "The same look for tools people use all day: readable type, keyboard access, honest empty and offline states."],
       ["Objects", "3D-printable models that look built and used, with a parts library and three checks. Nobody has printed them yet."]
