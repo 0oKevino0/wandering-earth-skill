@@ -106,7 +106,11 @@ JOBS = [
     ('page', [s('check.py'), t('film')], None),
     ('page', [s('check.py'), t('club')], None),
     ('page', [s('new_page.py'), '--inline', t('single'), '-o', t('one.html')], 'one.html'),
-    ('page', [os.path.join(ROOT, 'tools', 'build_demo.py'), t('site')], 'site/film/index.html'),
+    (
+        'page',
+        [os.path.join(ROOT, 'tools', 'build_demo.py'), t('site'), '--url', 'https://example.org/we'],
+        'site/sitemap.xml',
+    ),
     ('print', [os.path.join(A, 'print', 'lamp.py'), '-o', t('lamp')], 'lamp/model.json'),
     ('print', [os.path.join(A, 'print', 'caddy.py'), '-o', t('caddy')], 'caddy/model.json'),
     ('print', [s('print', 'inspect_print.py'), t('lamp')], None),

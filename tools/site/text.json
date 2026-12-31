@@ -1,0 +1,144 @@
+{
+  "en": {
+    "title": "Wandering Earth design skill for AI assistants (open source)",
+    "description": "Open-source skill for Claude Code, Codex and Cursor: web pages, control-room screens, brush titles and 3D prints in the look of The Wandering Earth 2. Fan-made.",
+    "lang_label": "Language",
+    "h1": "Wandering Earth design skill",
+    "sub": "Open source. For Claude Code, Codex, Cursor and other AI assistants.",
+    "nav_open": "Start",
+    "nav_install": "Install",
+    "nav_examples": "Examples",
+    "nav_makes": "It makes",
+    "nav_questions": "Questions",
+    "open_ink": "ignition.webp",
+    "open_word": "IGNITION",
+    "open_alt": "A mountain-sized engine at night, seen from a frozen road. It lights up, and a convoy drives towards it through the snow",
+    "install_ink": "install.webp",
+    "install_word": "INSTALL",
+    "install_line": "TWO LINES IN CLAUDE CODE",
+    "lead": "Tell your assistant what you are making. It builds a small model of that thing, turns it into the drawings on the screens, stands it in the landscape as tall as a mountain, and writes the big words with a brush.",
+    "ask": "Then ask in plain words: \"Make a recruiting page for our robotics club in the Wandering Earth style.\"",
+    "others": "Codex, Cursor and other coding agents",
+    "app": "Claude app: zip the folder skills/wandering-earth-ui and upload it under Skills in the settings.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "get": "See it on GitHub",
+    "license": "Code under MIT, pictures free for non-commercial use",
+    "examples_ink": "examples.webp",
+    "examples_word": "EXAMPLES",
+    "examples_line": "SCROLL THEM, PRESS THE BUTTONS",
+    "examples": [
+      [
+        "club",
+        "A robotics club looks for six people",
+        "In English. The club is invented. Press \"Fix the lift\" and watch the screens change."
+      ],
+      ["film", "Yishan Works, a page in seven scenes", "In Chinese. A control tower, a countdown, a command hall, an ignition."],
+      ["tool", "A dispatch desk for convoys", "In Chinese. Working software in the same look, usable from the keyboard."]
+    ],
+    "makes_ink": "makes.webp",
+    "makes_word": "IT MAKES",
+    "makes_line": "PAGES, SCREENS, OBJECTS",
+    "makes": [
+      ["Pages", "Shots that push from a room into a monitor, then ordinary text, a list and one button."],
+      ["Lettering", "Big words in Chinese and English that look like one hand wrote them. The English alphabet was written for this project, stroke by stroke."],
+      ["Screens", "Dense control-room boards with one thing going wrong on each. Every number follows from one short list of facts."],
+      ["Software", "The same look for tools people use all day: readable type, keyboard access, honest empty and offline states."],
+      ["Objects", "3D-printable models that look built and used, with a parts library and three checks. Nobody has printed them yet."]
+    ],
+    "one": "One small robot, modelled once and used four times: on a screen, in the yard, outside the window, at night.",
+    "one_alt": "Four pictures of the same small robot: as a wireframe on a screen, mountain-high in a construction yard, outside a control-room window, and lit up at night",
+    "brush": "Two of the same letter in one word never look alike.",
+    "brush_alt": "Red brush lettering: the Chinese word for ignition beside the English word IGNITION, then the whole alphabet, the digits, and a place name in both languages",
+    "lamp": "Engine lamp, rendering",
+    "caddy": "Desktop tool crate, rendering",
+    "questions_ink": "questions.webp",
+    "questions_word": "QUESTIONS",
+    "questions_line": "BEFORE YOU INSTALL",
+    "questions": [
+      [
+        "Is this official?",
+        "No. It is an unofficial fan project with no connection to the film or its makers. It uses no film stills, emblems or title lettering. Every picture here was modelled and rendered for the project."
+      ],
+      [
+        "The guides are written in Chinese. Can I still use it?",
+        "Yes. Your assistant reads them for you. Ask in English and you get English answers and English pages."
+      ],
+      [
+        "Can I use the results commercially?",
+        "The code is MIT. The pictures and models that come with it are for non-commercial use. The film belongs to its producers, who have said they welcome fan works but do not allow them to be commercialised without permission."
+      ],
+      [
+        "Does it need Python?",
+        "Only for writing brush titles as pictures, rendering new scenes and building print files. The page kit itself is plain HTML, CSS and JavaScript."
+      ]
+    ],
+    "small": "Unofficial fan work inspired by The Wandering Earth. Typefaces: Rajdhani, D-DIN, Noto Sans SC and, for the Chinese brush characters, Zhi Mang Xing. All are under the SIL Open Font License."
+  },
+  "zh": {
+    "title": "流浪地球设计 skill：让 AI 做出《流浪地球2》风格的网页、大屏和 3D 打印",
+    "description": "开源的流浪地球设计 skill，给 Claude Code、Codex、Cursor 这类 AI 助手用：《流浪地球2》风格的网页、UI 大屏、毛笔字卡、3D 打印模型。非官方同人。",
+    "lang_label": "语言",
+    "h1": "流浪地球设计 skill",
+    "sub": "开源，Claude Code、Codex、Cursor 等 AI 助手都能用",
+    "nav_open": "开头",
+    "nav_install": "安装",
+    "nav_examples": "例子",
+    "nav_makes": "能做什么",
+    "nav_questions": "问答",
+    "open_ink": "ignition-zh.webp",
+    "open_word": "点火",
+    "open_alt": "夜里，从结冰的公路上看过去，一台山一样高的发动机。它点着了，车队在雪里往那边开",
+    "install_ink": "install-zh.webp",
+    "install_word": "安装",
+    "install_line": "CLAUDE CODE 里两行",
+    "lead": "告诉 AI 你要做什么。它先搭一个这件东西的小模型，画进屏幕里的图纸，再放到大地上，站得像山一样高，最后用毛笔写上大字。",
+    "ask": "装好以后直接说：“用流浪地球风格，给我们机器人社做一个招新页。”",
+    "others": "Codex、Cursor 和别的编程助手",
+    "app": "Claude 应用：把 skills/wandering-earth-ui 文件夹压成 zip，在设置的 Skills 里上传。",
+    "copy": "复制",
+    "copied": "已复制",
+    "get": "去 GitHub 看",
+    "license": "代码 MIT，图片可以非商用",
+    "examples_ink": "examples-zh.webp",
+    "examples_word": "例子",
+    "examples_line": "滚着看，按钮都能点",
+    "examples": [
+      ["film", "移山工坊：七场戏的滚动影片", "控制塔、倒计时、地下指挥大厅、点火。屏幕上的按钮能点。"],
+      ["club", "机器人社招新页", "英文。社团是虚构的。点 “Fix the lift”，屏幕会跟着变。"],
+      ["tool", "冰原车队调度台", "同一种样子的软件，字看得清，只用键盘也能操作。"]
+    ],
+    "makes_ink": "makes-zh.webp",
+    "makes_word": "能做什么",
+    "makes_line": "网页、屏幕、实物",
+    "makes": [
+      ["网页", "镜头从房间推进屏幕，后面接正文、一张清单、一个按钮。"],
+      ["毛笔字", "中文和英文的大字像同一支笔写的。英文字母是给这个项目一笔一笔写出来的。"],
+      ["屏幕界面", "指挥大厅那种密密麻麻的大屏，每块屏上有一件事正在出错，数字都从同一张事实表来。"],
+      ["软件", "天天要用的工具也能是这个样子：字看得清，键盘能操作，没数据、断线时说实话。"],
+      ["实物", "能 3D 打印的模型，看着像真造出来、有人用过的。带零件库和三道检查。还没有人真的打印过。"]
+    ],
+    "one": "同一台小机器人，只建一次模，用四次：屏幕里、工地上、窗外、夜里。",
+    "one_alt": "同一台小机器人的四张图：屏幕里的线框、工地上的巨构、控制室窗外、夜里亮着灯",
+    "brush": "一个词里的两个 O，长得也不一样。",
+    "brush_alt": "红色毛笔的“点火”和 IGNITION，下面是整套字母和数字，右边是中英文两行的地名字卡",
+    "lamp": "发动机台灯，渲染图",
+    "caddy": "桌面工具舱，渲染图",
+    "questions_ink": "questions-zh.webp",
+    "questions_word": "问答",
+    "questions_line": "装之前",
+    "questions": [
+      [
+        "这是官方的吗？",
+        "不是。这是非官方同人项目，和电影、出品方都没有关系。没有用电影截图、徽章和片名字形，这里的画面都是给这个项目建模、渲染的。"
+      ],
+      [
+        "做出来的东西能商用吗？",
+        "代码是 MIT。自带的图片和模型只能非商用。电影的权利属于出品方，他们公开说过欢迎同人创作，但没有许可不能商业化。"
+      ],
+      ["要会 Python 吗？", "把毛笔字写成图片、渲染新场景、生成打印文件时要用。网页零件本身就是普通的 HTML、CSS 和 JavaScript。"],
+      ["只会用中文提需求，行吗？", "行。说明本来就是中文写的，中文、英文都可以问。"]
+    ],
+    "small": "非官方同人作品，灵感来自《流浪地球》。字体是 Rajdhani、D-DIN 和思源黑体，中文毛笔字的字形来自志莽行书，都是 SIL OFL 授权。"
+  }
+}

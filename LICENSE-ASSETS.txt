@@ -6,6 +6,7 @@ These files are NOT under the MIT License. They are offered under CC BY-NC 4.0:
 
   prints/                                             STL
   docs/                                               录屏动图和图片 / screen recording and pictures
+  tools/site/{ink,pic}/                               介绍页的图 / pictures on the home page
   skills/wandering-earth-ui/references/*.jpg          对照图 / reference pictures
   skills/wandering-earth-ui/assets/plates/            实景图 / rendered scenes
   skills/wandering-earth-ui/assets/ink/               毛笔字图片 / brush lettering pictures

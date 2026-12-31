@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="{{lang}}"><head><meta charset="utf-8">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{{head}}<link rel="stylesheet" href="{{up}}kit/fonts.css"><link rel="stylesheet" href="{{up}}kit/film.css">
+<style>
+/* 首页自己的几样东西：语言切换、可以复制的命令、例子的图。其余都是 kit/film.css 里的 */
+.lang { position: absolute; z-index: 20; top: 14px; right: max(4.6vw, 20px); display: flex; gap: 4px; font: 600 16px/1 var(--raj); }
+.lang > * { padding: 11px 10px; min-height: 40px; }
+.lang a { color: var(--dim); }
+.lang a:hover { color: #fff; }
+.lang [aria-current] { color: #fff; border-bottom: 2px solid var(--mark); }
+.ttl h1 { margin: 1.4vh 0 0 .6vw; font: 600 clamp(21px, 3.3vh, 38px)/1.3 var(--raj); letter-spacing: .16em; }
+:lang(en) .ttl h1 { text-transform: uppercase; }
+@media (min-width: 860px) { :lang(zh) .ttl.short .ink { width: min(35vw, 66vh); } }
+.ttl .sub { margin-top: .8vh; font-size: clamp(16px, 2vh, 22px); letter-spacing: .02em; }
+.cmd + .cmd { margin-top: 26px; }
+.cmd p { font: 600 17px/1.4 var(--raj); margin-bottom: 9px; }
+.cmd div { display: flex; border: 1px solid #4a5150; background: #131616; }
+.cmd pre { flex: 1; margin: 0; padding: 15px 18px; overflow-x: auto; font: 15px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.cmd button { flex: none; min-width: 84px; padding: 0 16px; border-left: 1px solid #4a5150; font: 600 16px/1 var(--raj); }
+.cmd button:hover { background: var(--ink); color: #0b0d0d; }
+.ex { display: grid; grid-template-columns: 1fr 1fr; gap: 38px clamp(18px, 2vw, 32px); }
+.ex a:not(.do) { text-decoration: none; }
+.ex a:first-child { grid-column: 1 / -1; }
+.ex img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid #4a5150; }
+.ex a:first-child img { aspect-ratio: 2; }
+.ex a:hover img { border-color: var(--ink); }
+.ex b { display: block; margin-top: 14px; font: 600 23px/1.3 var(--raj); }
+.ex span { display: block; margin-top: 4px; color: var(--dim); font-size: 16.5px; line-height: 1.65; }
+.list td:last-child:not(:first-child) { font: 500 17px/1.7 var(--cn); text-align: left; white-space: normal; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(18px, 2vw, 32px); }
+@media (max-width: 859px) {
+  .lang { top: 6px; right: 10px; }
+  .ttl.short { bottom: 0; } /* 手机上画面窄，标题放到画面下面的黑边里，不压在光柱上 */
+  .ttl.short .say { position: absolute; left: 0; right: 0; bottom: calc(var(--bar) + 16px); }
+  .ttl.short h1 { margin: 0; font-size: 20px; letter-spacing: .08em; }
+  .ttl .sub { margin: 4px 0 0; font-size: 15.5px; line-height: 1.5; }
+  .ex, .pair { grid-template-columns: 1fr; gap: 30px; }
+  .cmd div { display: block; }
+  .cmd pre { font-size: 14px; padding: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cmd button { width: 100%; height: 46px; border: 0; border-top: 1px solid #4a5150; }
+}
+</style>
+</head><body>
+<nav class="lang" aria-label="{{lang_label}}">{{switch}}<a href="{{readme}}">GitHub</a></nav>
+<main id="film">
+<section class="sc" id="open" data-nav="{{nav_open}}" data-len="1.2">
+  <div class="pic" data-depth="{{up}}plates/base-night-depth.png" data-fx="ignition" data-at=".612 .62 .5" data-fy=".56"><img data-src="{{up}}plates/base-night.webp" alt="{{open_alt}}"></div>
+  <div class="ttl short"><img class="ink" src="{{up}}ink/{{open_ink}}" {{size:open_ink}} alt="{{open_word}}"><div class="say"><h1>{{h1}}</h1><p class="sub">{{sub}}</p></div></div>
+</section>
+</main>
+
+<section class="after" id="install" data-nav="{{nav_install}}">
+  <div class="side"><header class="name"><h2><img class="ink l1" data-src="{{up}}ink/{{install_ink}}" {{size:install_ink}} alt="{{install_word}}"></h2><p class="en">{{install_line}}</p></header></div>
+  <div>
+    <div class="txt"><p class="lead">{{lead}}</p><p>{{ask}}</p></div>
+    <div>
+      <div class="cmd"><p>Claude Code</p><div><pre>claude plugin marketplace add {{name}}
+claude plugin install wandering-earth-ui@wandering-earth-skill</pre><button type="button" data-done="{{copied}}">{{copy}}</button></div></div>
+      <div class="cmd"><p>{{others}}</p><div><pre>npx skills add {{name}}</pre><button type="button" data-done="{{copied}}">{{copy}}</button></div></div>
+      <div class="cmd"><p>{{app}}</p></div>
+    </div>
+    <p class="acts"><a class="do" href="{{readme}}">{{get}}</a><span>{{license}}</span></p>
+  </div>
+</section>
+
+<section class="after" id="examples" data-nav="{{nav_examples}}">
+  <div class="side"><header class="name"><h2><img class="ink l1" data-src="{{up}}ink/{{examples_ink}}" {{size:examples_ink}} alt="{{examples_word}}"></h2><p class="en">{{examples_line}}</p></header></div>
+  <div class="ex">{{examples}}</div>
+</section>
+
+<section class="after" id="makes" data-nav="{{nav_makes}}">
+  <div class="side"><header class="name"><h2><img class="ink l1" data-src="{{up}}ink/{{makes_ink}}" {{size:makes_ink}} alt="{{makes_word}}"></h2><p class="en">{{makes_line}}</p></header></div>
+  <div>
+    <table class="list"><tbody>{{makes}}</tbody></table>
+    <figure><img data-src="{{up}}pic/one-machine.webp" width="1400" height="703" alt="{{one_alt}}"><figcaption>{{one}}</figcaption></figure>
+    <figure><img data-src="{{up}}pic/brush.webp" width="1400" height="700" alt="{{brush_alt}}"><figcaption>{{brush}}</figcaption></figure>
+    <div class="pair">
+      <figure><img data-src="{{up}}pic/lamp.webp" width="900" height="600" alt="{{lamp}}"><figcaption>{{lamp}}</figcaption></figure>
+      <figure><img data-src="{{up}}pic/caddy.webp" width="900" height="600" alt="{{caddy}}"><figcaption>{{caddy}}</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="after" id="questions" data-nav="{{nav_questions}}">
+  <div class="side"><header class="name"><h2><img class="ink l1" data-src="{{up}}ink/{{questions_ink}}" {{size:questions_ink}} alt="{{questions_word}}"></h2><p class="en">{{questions_line}}</p></header></div>
+  <div>
+    <div class="ask">{{questions}}</div>
+    <p class="txt"><small>{{small}}</small></p>
+  </div>
+</section>
+<script src="{{up}}kit/film.js"></script>
+<script>
+Film.start({});
+document.querySelectorAll('.cmd button').forEach(b => b.addEventListener('click', async () => {
+  const pre = b.previousElementSibling, was = b.textContent;
+  try { await navigator.clipboard.writeText(pre.textContent); }
+  catch { getSelection().selectAllChildren(pre); if (!document.execCommand('copy')) return; }
+  b.textContent = b.dataset.done;
+  setTimeout(() => (b.textContent = was), 1600);
+}));
+</script>
+</body></html>

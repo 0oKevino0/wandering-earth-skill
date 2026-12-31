@@ -1,6 +1,8 @@
 name: Live demo
 
-# 把例子打成静态网站，放到 GitHub Pages。先在 Settings → Pages 把 Source 选成 GitHub Actions，没开之前这个任务自己跳过
+# Builds the home page (English and Chinese) and the three examples, and puts them on GitHub Pages.
+# First choose Settings → Pages → Source → GitHub Actions. Until then this job skips itself.
+# 生成中英文介绍页和三个例子，放到 GitHub Pages。先在 Settings → Pages 把 Source 选成 GitHub Actions，没开之前自己跳过。
 on:
   push:
     branches: [main]

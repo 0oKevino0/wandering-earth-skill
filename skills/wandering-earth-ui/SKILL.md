@@ -1,6 +1,6 @@
 ---
 name: wandering-earth-ui
-description: 做出《流浪地球2》（The Wandering Earth 2）那种样子：网页、屏幕界面、字卡、海报、软件，还有能三维打印的模型、台灯、设备外壳。带零件库、实景图、建模和检查脚本。说到流浪地球风格、行星发动机、指挥大厅大屏、倒计时字卡、中国重工业科幻，或者想让页面、3D 打印件、实物更像流浪地球时用。Also use for requests in English - Wandering Earth style websites and landing pages, sci-fi control-room screens and dashboards, brush-lettered title cards, Chinese heavy-industry sci-fi, 3D-printed models in that look.
+description: Wandering Earth design skill. Makes websites and landing pages, sci-fi control-room screens and dashboards, app interfaces, posters, brush-lettered title cards, and 3D-printable models, lamps and equipment cases look like The Wandering Earth 2. Use it for Wandering Earth style, planetary engines, mission-control screens, countdown cards or Chinese heavy-industry sci-fi, and when a page, print or object should look more like the film. 流浪地球设计 skill，做出《流浪地球2》那种样子：网页、屏幕界面、字卡、海报、软件，还有能三维打印的模型、台灯、设备外壳。带零件库、实景图、建模和检查脚本。说到流浪地球风格、行星发动机、指挥大厅大屏、倒计时字卡、中国重工业科幻，或者想让页面、3D 打印件、实物更像流浪地球时用。
 license: 代码和文字 MIT；图片和模型 CC BY-NC 4.0；字体见各自的 OFL 文件。全文在 LICENSE.txt
 ---
 

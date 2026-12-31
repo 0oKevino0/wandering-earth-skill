@@ -1,12 +1,14 @@
 {
   "name": "wandering-earth-skill",
-  "description": "非官方同人设计 skill：《流浪地球2》风格的画面、屏幕和实物",
-  "owner": { "name": "wandering-earth-skill contributors" },
+  "description": "Wandering Earth design skill: pages, screens, brush lettering and printable objects in the look of The Wandering Earth 2. Unofficial fan project. 流浪地球设计 skill，非官方同人。",
+  "owner": {
+    "name": "wandering-earth-skill contributors"
+  },
   "plugins": [
     {
       "name": "wandering-earth-ui",
       "source": "./",
-      "description": "《流浪地球2》风格：网页、屏幕界面、毛笔字卡、三维打印"
+      "description": "Wandering Earth style web pages, control-room screens, brush titles and 3D-printable models. 流浪地球2 风格的网页、屏幕界面、毛笔字卡、3D 打印模型。"
     }
   ]
 }

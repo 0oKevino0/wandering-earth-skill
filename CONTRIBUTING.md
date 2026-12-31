@@ -1,29 +1,29 @@
-# 一起做 / Contributing
+# Contributing
 
-## 最缺的三样
+**English** · [简体中文](CONTRIBUTING.zh-CN.md)
 
-1. **真打出来的结果。** 用[试打反馈](../../issues/new?template=print-report.yml)。说清机器、料、哪件、差多少毫米。
-2. **换一个题目做的作品。** 用 skill 做一页、一块屏或一件东西，把过程里卡住的地方写进 issue。
-3. **自己电脑上跑 `python tests/smoke.py` 的结果。** 有坏的，把那几行贴进 issue，写上系统和 Python 版本。
+## What this needs most
 
-## 改东西之前
+1. **Real prints.** Send a [print report](../../issues/new?template=print-report.yml) with your printer, filament, the part, and how many millimetres it was off. Failures too.
+2. **Something made on another subject.** Use the skill for a page, a screen or an object, and open an issue about the places where you got stuck.
+3. **The result of `python tests/smoke.py` on your computer.** If something fails, paste those lines into an issue with your system and Python version.
 
-- 改了尺寸表里的数，说明是打过的、切过的，还是算的。没打过就写没打过。
-- 改了建模脚本，把三道检查重跑一遍：生成、`inspect_print.py`、`slice_print.py`。
-- 改了脚本，跑一遍 `python tests/smoke.py`。
-- 改了页面零件，跑 `scripts/check.py`，附桌面和手机两张截图。
-- 代码用 `black .` 和 `npx prettier@3 --write .` 排版，配置在仓库里。排版单独一次提交，不要和改动混在一起。
-- 新加图片、字体、贴图，写清来源和许可，记进 `THIRD_PARTY.md`。说不清来源的不收。
+## Before you change something
 
-## 不收的
+- For a number in the dimension table, say whether it was printed, sliced or calculated. If nobody has printed it, write that.
+- After changing a modelling script, run all three checks again: build it, `inspect_print.py`, `slice_print.py`.
+- After changing any script, run `python tests/smoke.py`.
+- After changing the page kit, run `scripts/check.py` and attach one desktop and one phone screenshot.
+- Format with `black .` and `npx prettier@3 --write .`, in a commit of its own. The settings are in the repository.
+- For every new picture, font or texture, add its source and license to `THIRD_PARTY.md`. Material without a clear source can't go in.
 
-- 电影截图、预告片画面、联合政府徽章、550 系列计算机的名字和正脸、片名字形、角色和演员的脸，以及描摹它们的东西。
-- 照着剧照复刻片中某一件道具的模型。要自己的造型。
-- 武器和武器道具：枪、弹、炮，它们的零件、外壳、模型和仿制品，不管多小。
-- 让人误以为是官方的页面。
+Issues and pull requests are welcome in English or Chinese.
 
-提交就表示同意：代码和文字按 MIT，图片和模型按 CC BY-NC 4.0 提供。
+## What can't go in
 
----
+- Film stills, trailer footage, the United Earth Government emblem, the name or face of the 550 series computers, title lettering, the faces of characters or actors, or anything traced from them.
+- A model that copies a specific prop from the film. Design your own shape.
+- Weapons and weapon props: guns, ammunition, artillery, their parts, housings, models and replicas, at any scale.
+- Pages that could be taken for official ones.
 
-**In English:** print reports are what we need most, failures included. Run `python tests/smoke.py` after changing a script, and format with `black .` and `npx prettier@3 --write .` in a commit of its own. Say whether a number was printed, sliced or calculated. List the source and license of any new picture or font. Please don't send film stills, emblems, replicas of a specific film prop, or weapons and weapon props of any kind. Code and text are contributed under MIT, pictures and models under CC BY-NC 4.0.
+By contributing you agree that code and text are offered under MIT, and pictures and models under CC BY-NC 4.0.

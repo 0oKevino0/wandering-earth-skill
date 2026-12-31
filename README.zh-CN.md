@@ -1,8 +1,8 @@
-# wandering-earth-skill
+# 流浪地球设计 skill
 
-[English](README.md) · [在线演示](https://0okevino0.github.io/wandering-earth-skill/)
+[English](README.md) · **简体中文** · [在线例子](https://0okevino0.github.io/wandering-earth-skill/zh/)
 
-一套给 AI 用的设计 skill：让做出来的网页、屏幕、字卡和 3D 打印件，看着像《流浪地球2》里的东西。
+开源的流浪地球设计 skill（Wandering Earth design skill），给 Claude Code、Codex、Cursor 这类 AI 助手用。让做出来的网页、屏幕、字卡和 3D 打印件，看着像《流浪地球2》里的东西。
 
 ![录屏：红色毛笔大字 BUILD IT 压在工地上，镜头推进一块能操作的屏幕，同一台机器的夜景，最后是报名的正文](docs/demo.webp)
 
@@ -67,7 +67,7 @@ npx skills add 0oKevino0/wandering-earth-skill
 
 ## 直接打印
 
-不用 AI 也行：STL 在 [`prints/`](prints/)，已经摆成躺在打印床上的样子，不开支撑。
+不用 AI 也行：STL 在 [`prints/`](prints/README.zh-CN.md)，已经摆成躺在打印床上的样子，不开支撑。
 
 **这两件还没有人真的打印过。** 做过的是：零件之间不打架、逐层检查、用两种机器的配置切过片。松紧、漆面、台灯的温度都没有实测。
 
@@ -95,7 +95,7 @@ python scripts/print/inspect_print.py ../../caddy                       # 查能
 skills/wandering-earth-ui/   skill 本体：SKILL.md 入口，references/ 说明，assets/ 零件和例子，scripts/ 脚本
 prints/                      两件东西的 STL 和零件表
 tests/smoke.py               自检：把每个脚本真跑一遍
-tools/build_demo.py          把例子打成在线演示
+tools/build_demo.py          生成介绍页和三个在线例子，介绍页的文字在 tools/site/text.json
 THIRD_PARTY.md               字体、地球影像、海岸线的来源
 ```
 
@@ -111,6 +111,6 @@ THIRD_PARTY.md               字体、地球影像、海岸线的来源
 
 ## 一起做
 
-看 [CONTRIBUTING.md](CONTRIBUTING.md)。最缺的是真打出来的结果和照片。
+看[怎么参与](CONTRIBUTING.zh-CN.md)。最缺的是真打出来的结果和照片。
 
 界面的版式规律参考过 Behai_Design 独立还原的[《流浪地球2》界面作品](https://www.zcool.com.cn/work/ZNjUzNzExMzY=.html)，谢谢。

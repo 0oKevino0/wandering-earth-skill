@@ -1,8 +1,8 @@
-# wandering-earth-skill
+# Wandering Earth design skill
 
-[中文](README.zh-CN.md) · [Live demo](https://0okevino0.github.io/wandering-earth-skill/)
+**English** · [简体中文](README.zh-CN.md) · [Live examples](https://0okevino0.github.io/wandering-earth-skill/)
 
-A design skill for AI assistants. It makes web pages, control-room screens, title cards and 3D-printed objects look like they belong in *The Wandering Earth 2*.
+An open-source design skill (流浪地球设计 skill) for Claude Code, Codex, Cursor and other AI assistants. It makes web pages, control-room screens, title cards and 3D-printed objects look like they belong in *The Wandering Earth 2* (流浪地球2).
 
 ![Screen recording: BUILD IT in red brush strokes over a construction yard, a push into a live control screen, the same machine at night, then the sign-up section](docs/demo.webp)
 
