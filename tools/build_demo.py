@@ -128,7 +128,7 @@ def main():
     if os.path.exists(a.out) and os.listdir(a.out):
         sys.exit(a.out + ' 里已经有东西了，换一个空文件夹')
     run = lambda *k: subprocess.check_call([sys.executable, *k])
-    url = a.url.rstrip('/')
+    url = re.sub(r'^https?://[^/]+', lambda m: m[0].lower(), a.url.rstrip('/'))  # 主机名统一小写，正式网址只有一种写法
 
     # 首页，两种语言
     with open(os.path.join(SITE, 'text.json'), encoding='utf-8') as f:
