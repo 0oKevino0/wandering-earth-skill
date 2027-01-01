@@ -199,8 +199,10 @@
   }
 
   /* ---------------------------------------------------------------- 会动的静帧：用深度图做视差，加雾或加雪 */
+  // h 是格子上的随机数，每一步都是不超过 2^24 的整数，没有舍入。用 sin 或小数相乘的写法，真显卡会把两个格子共用的点算成两个值，雪地上出现竖缝
   const HEAD = `precision highp float;varying vec2 v;uniform sampler2D c,d;uniform vec2 r,m,F,E;uniform float t,s,fy,wx,A;
-  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+  float mo(float a){return a-289.*floor((a+.5)/289.);}
+  float h(vec2 p){p=floor(p);float x=mo(p.x);x=mo((34.*x+1.)*x);x=mo(x+mo(p.y));return mo((34.*x+1.)*x)/289.;}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   vec2 fit(){float a=r.x/r.y,fx=mix(F.x,wx,smoothstep(.8,1.5,a));vec2 q=vec2(v.x,1.-v.y);if(a<A){float w=a/A;q.x=clamp(fx-w*.5,0.,1.-w)+q.x*w;}else{float w=A/a;q.y=fy*(1.-w)+q.y*w;}return q;}
   vec2 par(vec2 q,vec2 g,out float z){z=texture2D(d,q).r;vec2 o=m*g;for(int i=0;i<4;i++)z=mix(z,texture2D(d,q+o*(z-.25)).r,.6);return q+o*(z-.25);}`;
