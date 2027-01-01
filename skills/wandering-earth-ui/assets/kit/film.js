@@ -267,18 +267,22 @@
         return;
       }
       this.A = a[0].width / a[0].height;
-      const sh = (y, x) => {
+      const P = gl.createProgram(),
+        par = gl.getExtension('KHR_parallel_shader_compile'),
+        sh = [
+          [gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'],
+          [gl.FRAGMENT_SHADER, this.fs],
+        ].map(([y, x]) => {
           const o = gl.createShader(y);
           gl.shaderSource(o, x);
           gl.compileShader(o);
-          if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o));
+          gl.attachShader(P, o);
           return o;
-        },
-        P = gl.createProgram();
-      gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'));
-      gl.attachShader(P, sh(gl.FRAGMENT_SHADER, this.fs));
+        });
       gl.linkProgram(P);
-      if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return;
+      // 在 Windows 上编译要两三百毫秒。编好之前先别问结果，一问页面就停下来等；这段时间看到的是底下那张静图
+      while (par && !gl.getProgramParameter(P, par.COMPLETION_STATUS_KHR)) await new Promise(ok => setTimeout(ok, 30));
+      if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return console.warn(sh.map(o => gl.getShaderInfoLog(o)).join('\n'));
       gl.useProgram(P);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
