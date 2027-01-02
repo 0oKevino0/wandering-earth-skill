@@ -31,6 +31,10 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install fonttools brotli
       - run: python tools/build_demo.py site --url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" --repo "https://github.com/${{ github.repository }}"
+      # Proves to Google Search Console who owns this site. Only for this repository, so a fork never carries it.
+      # 给 Google Search Console 证明网站归谁。只在本仓库写出，别人复制过去的不会带上。
+      - if: github.repository == '0oKevino0/wandering-earth-skill'
+        run: 'echo "google-site-verification: googlecf43145ab85588e1.html" > site/googlecf43145ab85588e1.html'
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
